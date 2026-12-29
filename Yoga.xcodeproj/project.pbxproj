@@ -13,6 +13,7 @@
 		21B42ECC18A8FCA4662C7597 /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B253EA7C3DEC238FF84426D7 /* HealthClientTests.swift */; };
 		228F3725C73FF455608FA787 /* yoga.json in Resources */ = {isa = PBXBuildFile; fileRef = 59A42F80823AF4C7534787C1 /* yoga.json */; };
 		23977BFA85B79B5D41F747AE /* StravaButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07A04113D8C26C43926A87 /* StravaButton.swift */; };
+		26BF297C7CE5DF7B43B12409 /* IntervalsExercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5868E8CEA102659892982723 /* IntervalsExercise.swift */; };
 		2DA90DC58ABB5F36AA6C6F29 /* HealthWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC549F8C3B3A346D21D5037 /* HealthWorkout.swift */; };
 		2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */; };
 		3093A6E0E2F99475DED07FB5 /* HealthButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606988F07175F3FE5E1810C8 /* HealthButton.swift */; };
@@ -78,6 +79,7 @@
 		4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStoreTests.swift; sourceTree = "<group>"; };
 		4FA4CF996C36D5D516104DFD /* SoundPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundPlayer.swift; sourceTree = "<group>"; };
 		57E8BA41049502126188AEAC /* YogaPose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaPose.swift; sourceTree = "<group>"; };
+		5868E8CEA102659892982723 /* IntervalsExercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntervalsExercise.swift; sourceTree = "<group>"; };
 		59A42F80823AF4C7534787C1 /* yoga.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = yoga.json; sourceTree = "<group>"; };
 		606988F07175F3FE5E1810C8 /* HealthButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthButton.swift; sourceTree = "<group>"; };
 		61DC0A7231A8E7EE693A9D10 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
@@ -138,6 +140,7 @@
 			children = (
 				832AEE809E72FE79161281AC /* IntervalsActivity.swift */,
 				2A37CF5932D4B9828BBAC997 /* IntervalsClient.swift */,
+				5868E8CEA102659892982723 /* IntervalsExercise.swift */,
 				57E8BA41049502126188AEAC /* YogaPose.swift */,
 			);
 			path = Intervals;
@@ -404,6 +407,7 @@
 				757A2E66B0AD4C903C1ABF18 /* IntervalsActivity.swift in Sources */,
 				BC1510D2014DEC885FBD7DDF /* IntervalsButton.swift in Sources */,
 				FAAD6FB8B1C2FD4504B93452 /* IntervalsClient.swift in Sources */,
+				26BF297C7CE5DF7B43B12409 /* IntervalsExercise.swift in Sources */,
 				FA2BF9DDC4FDA33C1063E6FD /* Pasteboard.swift in Sources */,
 				4772E168377F807377A23024 /* SecretStore.swift in Sources */,
 				CA41BA011985EE650F36E718 /* SoundPlayer.swift in Sources */,
