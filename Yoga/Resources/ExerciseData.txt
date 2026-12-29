@@ -1,0 +1,15 @@
+Yoga pose data
+
+Adapted from the Wavio exercise library (2026-12-27, revision 1)
+https://wavio.co/exercises/
+https://wavio.co/exercises/exercises.json
+
+Wavio's library is based on exercise data from wger
+https://wger.de/
+
+The original data and this adapted pose catalogue are licensed under
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The catalogue uses a selection of exercise identifiers, categories and
+muscle groups, with names adapted to the Yoga timer and additional poses.

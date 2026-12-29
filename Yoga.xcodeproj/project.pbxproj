@@ -16,6 +16,7 @@
 		2DA90DC58ABB5F36AA6C6F29 /* HealthWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC549F8C3B3A346D21D5037 /* HealthWorkout.swift */; };
 		2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */; };
 		3093A6E0E2F99475DED07FB5 /* HealthButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606988F07175F3FE5E1810C8 /* HealthButton.swift */; };
+		30F1E30CD04442FBEC0D17E8 /* YogaPose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8BA41049502126188AEAC /* YogaPose.swift */; };
 		35A2B3AABA5BFB8C434621C1 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7029FA0AD8DB46BA9272F9C /* Workout.swift */; };
 		40E3A6C939A5F01D19B3CDB0 /* beep_long.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FF7178694EAA8A43F3D7100 /* beep_long.wav */; };
 		4772E168377F807377A23024 /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E015CEF72315832EF2826362 /* SecretStore.swift */; };
@@ -31,6 +32,7 @@
 		757A2E66B0AD4C903C1ABF18 /* IntervalsActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832AEE809E72FE79161281AC /* IntervalsActivity.swift */; };
 		834385FEBB2B56A7EA71B559 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61DC0A7231A8E7EE693A9D10 /* AppInfo.swift */; };
 		84B0EAC76D67C005D7510066 /* StravaAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA29AEBD9B8297F00D5738B8 /* StravaAuth.swift */; };
+		897C47C1DD82EAE3BE564FC2 /* YogaPoseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509DE86A9A4AEB3CAE6B46A /* YogaPoseTests.swift */; };
 		9BB5659EFA8CB82282768A48 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24615A657F31D9FEF61E744F /* ContentView.swift */; };
 		9C72A00238B52F73E0F6D54F /* StravaConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53A7BC336E7435AE9F2A6DD /* StravaConfig.swift */; };
 		A691005E7CC1C949064901EC /* StravaActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891129DC867BC9D647AE5A2C /* StravaActivity.swift */; };
@@ -43,6 +45,7 @@
 		E2251895AF0862AC07E6CF72 /* WorkoutParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96F943E2FB7404C723A5E071 /* WorkoutParserTests.swift */; };
 		E9204751343B761D2C33C561 /* EmptyWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CCDEF22FD68431EF746965B /* EmptyWorkoutView.swift */; };
 		E9FE487FFDFF42AE2633B81E /* WorkoutTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49007FC437C3740249201E3D /* WorkoutTimerTests.swift */; };
+		EDAF62161F2C000D8C671ED6 /* ExerciseData.txt in Resources */ = {isa = PBXBuildFile; fileRef = 163F42CF8A83B3FC6D2749D9 /* ExerciseData.txt */; };
 		FA2BF9DDC4FDA33C1063E6FD /* Pasteboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081864203FA56818F545243A /* Pasteboard.swift */; };
 		FAAD6FB8B1C2FD4504B93452 /* IntervalsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A37CF5932D4B9828BBAC997 /* IntervalsClient.swift */; };
 /* End PBXBuildFile section */
@@ -62,16 +65,19 @@
 		081864203FA56818F545243A /* Pasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pasteboard.swift; sourceTree = "<group>"; };
 		0A5A40110F587EA2C73AE42A /* Yoga.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Yoga.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0CDDE9612CBE7EFD46279F76 /* beep_short.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = beep_short.wav; sourceTree = "<group>"; };
+		163F42CF8A83B3FC6D2749D9 /* ExerciseData.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ExerciseData.txt; sourceTree = "<group>"; };
 		1E8018D9EBD0A23A1F6B09BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2412DC2775BDCD844B9C9937 /* Interval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interval.swift; sourceTree = "<group>"; };
 		241D060F0712F177EC8789B1 /* StravaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StravaTests.swift; sourceTree = "<group>"; };
 		24615A657F31D9FEF61E744F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		2509DE86A9A4AEB3CAE6B46A /* YogaPoseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaPoseTests.swift; sourceTree = "<group>"; };
 		2A37CF5932D4B9828BBAC997 /* IntervalsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntervalsClient.swift; sourceTree = "<group>"; };
 		3ECF7597DBEEF953D36220AD /* YogaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaApp.swift; sourceTree = "<group>"; };
 		4063BE1142516AF4BBE81F8F /* WorkoutSounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSounds.swift; sourceTree = "<group>"; };
 		49007FC437C3740249201E3D /* WorkoutTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTimerTests.swift; sourceTree = "<group>"; };
 		4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStoreTests.swift; sourceTree = "<group>"; };
 		4FA4CF996C36D5D516104DFD /* SoundPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundPlayer.swift; sourceTree = "<group>"; };
+		57E8BA41049502126188AEAC /* YogaPose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaPose.swift; sourceTree = "<group>"; };
 		59A42F80823AF4C7534787C1 /* yoga.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = yoga.json; sourceTree = "<group>"; };
 		606988F07175F3FE5E1810C8 /* HealthButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthButton.swift; sourceTree = "<group>"; };
 		61DC0A7231A8E7EE693A9D10 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
@@ -132,6 +138,7 @@
 			children = (
 				832AEE809E72FE79161281AC /* IntervalsActivity.swift */,
 				2A37CF5932D4B9828BBAC997 /* IntervalsClient.swift */,
+				57E8BA41049502126188AEAC /* YogaPose.swift */,
 			);
 			path = Intervals;
 			sourceTree = "<group>";
@@ -232,6 +239,7 @@
 				96F943E2FB7404C723A5E071 /* WorkoutParserTests.swift */,
 				4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */,
 				49007FC437C3740249201E3D /* WorkoutTimerTests.swift */,
+				2509DE86A9A4AEB3CAE6B46A /* YogaPoseTests.swift */,
 			);
 			path = YogaTests;
 			sourceTree = "<group>";
@@ -239,6 +247,7 @@
 		E084B83C5D9D80B42BE67ECD /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				163F42CF8A83B3FC6D2749D9 /* ExerciseData.txt */,
 				B0DC568E6FD8AF93DDFA29F7 /* Sounds */,
 			);
 			path = Resources;
@@ -356,6 +365,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C5AD0344648B36EE006E5DD7 /* Assets.xcassets in Resources */,
+				EDAF62161F2C000D8C671ED6 /* ExerciseData.txt in Resources */,
 				40E3A6C939A5F01D19B3CDB0 /* beep_long.wav in Resources */,
 				1A64F9B5A246B6B57EEDB461 /* beep_short.wav in Resources */,
 				5887C028F7821B6F9D3D3154 /* silence.wav in Resources */,
@@ -376,6 +386,7 @@
 				E2251895AF0862AC07E6CF72 /* WorkoutParserTests.swift in Sources */,
 				17F6DE44462CADB10D2F9DEA /* WorkoutStoreTests.swift in Sources */,
 				E9FE487FFDFF42AE2633B81E /* WorkoutTimerTests.swift in Sources */,
+				897C47C1DD82EAE3BE564FC2 /* YogaPoseTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -409,6 +420,7 @@
 				2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */,
 				5540AD9FF9E77F5650197E8E /* WorkoutView.swift in Sources */,
 				185C9705CF19F20518DA6112 /* YogaApp.swift in Sources */,
+				30F1E30CD04442FBEC0D17E8 /* YogaPose.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
