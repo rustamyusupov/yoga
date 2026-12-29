@@ -6,6 +6,7 @@ protocol HealthStore {
     func authorizationStatus(for type: HKObjectType) -> HKAuthorizationStatus
     func requestAuthorization(toShare: Set<HKSampleType>, read: Set<HKObjectType>) async throws
     func latestBodyMass() async throws -> HKQuantity?
+    func saveWorkout(_ workout: HealthWorkout) async throws
 }
 
 extension HKHealthStore: HealthStore {
@@ -36,6 +37,12 @@ final class HealthClient {
     }
 
     private(set) var status: Status = .disconnected
+    private var saving: Set<Date> = []
+    private var failed: [WorkoutSummary] = []
+    private var lastSaved: Date?
+
+    var isSaving: Bool { !saving.isEmpty }
+    var canRetry: Bool { !failed.isEmpty }
 
     private let store: (any HealthStore)?
     private let defaults: UserDefaults
@@ -83,7 +90,32 @@ final class HealthClient {
 
     func disconnect() {
         defaults.removeObject(forKey: Self.enabledKey)
+        failed.removeAll()
         status = .disconnected
+    }
+
+    func save(_ summary: WorkoutSummary) async {
+        refresh()
+        guard status == .connected, let store, summary.activeSeconds > 0,
+              lastSaved != summary.startedAt, saving.insert(summary.startedAt).inserted else { return }
+
+        defer { saving.remove(summary.startedAt) }
+        let calories = await activeYogaKilocalories(for: summary)
+        guard status == .connected else { return }
+
+        failed.removeAll { $0.startedAt == summary.startedAt }
+        do {
+            try await store.saveWorkout(HealthWorkout(summary: summary, kilocalories: calories))
+            lastSaved = summary.startedAt
+        } catch {
+            failed.append(summary)
+            refresh()
+        }
+    }
+
+    func retry() async {
+        guard let summary = failed.first else { return }
+        await save(summary)
     }
 
     func activeYogaKilocalories(for summary: WorkoutSummary) async -> Double? {

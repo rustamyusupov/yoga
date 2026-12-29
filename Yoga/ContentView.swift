@@ -54,10 +54,12 @@ struct ContentView: View {
         }
         .onChange(of: store.workout, initial: true) { _, workout in
             timer.reset()
-            timer = WorkoutTimer(timers: workout?.timers ?? [], onEvent: { [sounds, strava, intervals] (event: WorkoutTimer.Event) in
+            timer = WorkoutTimer(timers: workout?.timers ?? [], onEvent: { [sounds, strava, intervals, health] (event: WorkoutTimer.Event) in
                 sounds.handle(event)
 
                 if case .complete(let summary) = event, let workout {
+                    Task { await health.save(summary) }
+
                     // Intervals first: it then links the Strava copy instead of importing a stub
                     Task {
                         await intervals.send(workout: workout, summary: summary)

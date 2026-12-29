@@ -126,6 +126,98 @@ struct HealthClientTests {
         #expect(await health.activeYogaKilocalories(for: summary) == nil)
         #expect(store.weightReads == 0)
     }
+
+    @Test("saves a workout with pauses and associated active energy")
+    func save() async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let pause = DateInterval(start: start.addingTimeInterval(600), duration: 600)
+        let summary = WorkoutSummary(startedAt: start, elapsed: 2400, activeSeconds: 1800, timers: [], pauses: [pause])
+
+        await health.save(summary)
+
+        let workout = try #require(store.saved.first)
+        #expect(workout.start == start)
+        #expect(workout.end == start.addingTimeInterval(2400))
+        #expect(workout.events.map(\.type) == [.pause, .resume])
+        #expect(workout.events.map(\.dateInterval.start) == [pause.start, pause.end])
+        let samples = workout.activeEnergySamples
+        #expect(samples.map(\.startDate) == [start, pause.end])
+        #expect(samples.map(\.endDate) == [pause.start, workout.end])
+        for (index, sample) in samples.enumerated() {
+            #expect(sample.quantityType == HKQuantityType(.activeEnergyBurned))
+            let expected = 45.5 * Double(index + 1) / 3
+            #expect(abs(sample.quantity.doubleValue(for: .kilocalorie()) - expected) < 0.0001)
+            #expect(sample.metadata?[HKMetadataKeySyncIdentifier] as? String == "\(workout.syncID)-energy-\(index)")
+            #expect(sample.metadata?[HKMetadataKeySyncVersion] as? Int == 1)
+        }
+    }
+
+    @Test("saves without energy when weight is missing and caps late completion")
+    func noCalories() async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 3600, activeSeconds: 60, timers: [])
+
+        await health.save(summary)
+
+        let workout = try #require(store.saved.first)
+        #expect(workout.end == summary.startedAt.addingTimeInterval(60))
+        #expect(workout.activeEnergySamples.isEmpty)
+        #expect(!health.canRetry)
+    }
+
+    @Test("ignores duplicate completions during and after a save but accepts a new workout")
+    func duplicates() async throws {
+        let health = client()
+        try await health.connect()
+        let start = Date.now
+        let summary = WorkoutSummary(startedAt: start, elapsed: 60, activeSeconds: 60, timers: [])
+
+        async let first: Void = health.save(summary)
+        async let second: Void = health.save(summary)
+        _ = await (first, second)
+        await health.save(summary)
+        await health.save(WorkoutSummary(startedAt: start.addingTimeInterval(120), elapsed: 60, activeSeconds: 60, timers: []))
+
+        #expect(store.saved.count == 2)
+        #expect(Set(store.saved.map(\.syncID)).count == 2)
+        #expect(!health.isSaving)
+    }
+
+    @Test("retries a failed save with the same sync identifier")
+    func retrySave() async throws {
+        let health = client()
+        try await health.connect()
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 60, activeSeconds: 60, timers: [])
+        store.saveError = HKError(.errorDatabaseInaccessible)
+        await health.save(summary)
+        #expect(health.canRetry)
+        store.saveError = nil
+        await health.retry()
+        await health.retry()
+        #expect(!health.canRetry)
+        let saved = try #require(store.saved.first)
+        #expect(store.attempts == [saved.syncID, saved.syncID])
+    }
+
+    @Test("skips empty, disconnected and unauthorized workouts")
+    func skipSave() async throws {
+        let health = client()
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 60, activeSeconds: 60, timers: [])
+        await health.save(summary)
+        try await health.connect()
+        await health.save(WorkoutSummary(startedAt: .now, elapsed: 20, activeSeconds: 0, timers: []))
+        store.workouts = .sharingDenied
+        await health.save(summary)
+
+        #expect(store.attempts.isEmpty)
+        #expect(health.status == .disconnected)
+    }
 }
 
 @MainActor
@@ -134,6 +226,9 @@ private final class TestHealthStore: HealthStore {
     var energy: HKAuthorizationStatus = .sharingDenied
     var weight: HKQuantity?
     var weightReads = 0
+    var saveError: Error?
+    var attempts: [String] = []
+    var saved: [HealthWorkout] = []
     var error: Error?
     var read: Set<HKObjectType> = []
     var write: Set<HKSampleType> = []
@@ -148,6 +243,13 @@ private final class TestHealthStore: HealthStore {
         weightReads += 1
         if let error { throw error }
         return weight
+    }
+
+    func saveWorkout(_ workout: HealthWorkout) async throws {
+        attempts.append(workout.syncID)
+        await Task.yield()
+        if let saveError { throw saveError }
+        saved.append(workout)
     }
 
     func requestAuthorization(toShare: Set<HKSampleType>, read: Set<HKObjectType>) async throws {

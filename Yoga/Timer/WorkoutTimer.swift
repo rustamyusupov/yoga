@@ -6,6 +6,7 @@ struct WorkoutSummary: Equatable, Sendable {
     let elapsed: Int
     let activeSeconds: Int
     let timers: [Interval]
+    var pauses: [DateInterval] = []
 }
 
 /// Port of `timer.js`. Counts by wall-clock `Date`, not by ticks, so it catches up
@@ -39,6 +40,7 @@ final class WorkoutTimer {
     var current: Interval? { timers.indices.contains(index) ? timers[index] : nil }
 
     @ObservationIgnored private var activeSeconds = 0
+    @ObservationIgnored private var pauses: [DateInterval] = []
     @ObservationIgnored private var lastTime: Date?
     @ObservationIgnored private var ticker: Ticker?
     @ObservationIgnored private let now: () -> Date
@@ -62,8 +64,9 @@ final class WorkoutTimer {
     func toggle() {
         guard let current else { return }
 
+        let date = now()
         if startedAt == nil {
-            startedAt = now()
+            startedAt = date
             seconds = current.time
             onEvent(.run)
             onEvent(.start(current.name))
@@ -72,7 +75,7 @@ final class WorkoutTimer {
         isRunning.toggle()
 
         if isRunning {
-            start()
+            start(at: date)
         } else {
             stop()
         }
@@ -83,6 +86,7 @@ final class WorkoutTimer {
         seconds = 0
         index = 0
         activeSeconds = 0
+        pauses = []
         lastTime = nil
         startedAt = nil
         ticker?.cancel()
@@ -103,8 +107,12 @@ final class WorkoutTimer {
 
     // MARK: Clock
 
-    private func start() {
-        lastTime = now()
+    private func start(at date: Date) {
+        if let lastTime, date > lastTime {
+            let start = pauses.last?.end == lastTime ? pauses.removeLast().start : lastTime
+            pauses.append(DateInterval(start: start, end: date))
+        }
+        lastTime = date
         ticker?.cancel()
         ticker = makeTicker { [weak self] in
             self?.tick()
@@ -114,7 +122,6 @@ final class WorkoutTimer {
     private func stop() {
         ticker?.cancel()
         ticker = nil
-        lastTime = nil
     }
 
     /// Advances the countdown by the whole seconds elapsed since the last tick.
@@ -157,7 +164,8 @@ final class WorkoutTimer {
             startedAt: startedAt ?? now(),
             elapsed: Int((now().timeIntervalSince(startedAt ?? now())).rounded()),
             activeSeconds: activeSeconds,
-            timers: timers
+            timers: timers,
+            pauses: pauses
         )
 
         reset()

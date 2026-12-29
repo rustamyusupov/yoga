@@ -149,6 +149,7 @@ struct WorkoutTimerTests {
         #expect(summary.startedAt == startedAt)
         #expect(summary.elapsed == 35)
         #expect(summary.activeSeconds == 5)
+        #expect(summary.pauses.map { Int($0.duration.rounded()) } == [10, 20])
         #expect(events.list.filter { $0 == .run }.count == 1)
     }
 
@@ -165,6 +166,27 @@ struct WorkoutTimerTests {
         run(timer, seconds: 3)
 
         let summary = try #require(events.summary)
+        #expect(summary.activeSeconds == 4)
+    }
+
+    @Test("resuming and immediately pausing again produces one pause")
+    func adjacentPauses() throws {
+        let (timer, events) = make([3])
+        let start = clock.date
+        timer.toggle()
+        clock.advance(1)
+        timer.tick()
+        timer.toggle()
+        clock.advance(5)
+        timer.toggle()
+        timer.toggle()
+        clock.advance(3)
+        timer.toggle()
+        clock.advance(3)
+        timer.tick()
+
+        let summary = try #require(events.summary)
+        #expect(summary.pauses == [DateInterval(start: start.addingTimeInterval(1), duration: 8)])
         #expect(summary.activeSeconds == 4)
     }
 
