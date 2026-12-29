@@ -127,6 +127,39 @@ struct HealthClientTests {
         #expect(store.weightReads == 0)
     }
 
+    @Test("shares one estimate across Health and Intervals and never sends weight", arguments: [true, false])
+    func export(hasWeight: Bool) async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        if hasWeight {
+            store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70)
+        }
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 2400, activeSeconds: 1800, timers: [])
+        let requests = Requests()
+        requests.set([(Data(), 200), (Data(), 201)])
+        let intervals = IntervalsClient(store: MemoryStore(), request: { requests.handle($0) })
+        intervals.setAPIKey("test")
+        let credentials = MemoryStore()
+        let config = StravaConfig(accessToken: "test", refreshToken: "test", expiresAt: .greatestFiniteMagnitude)
+        credentials.write(try JSONEncoder().encode(config))
+        let strava = StravaClient(store: credentials, request: { requests.handle($0) })
+        let workout = Workout(name: "Yoga", sport: "Yoga", timers: [])
+
+        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
+
+        #expect(store.weightReads == 1)
+        let saved = try #require(store.saved.first)
+        #expect(saved.kilocalories == (hasWeight ? 45.5 : nil))
+        #expect(requests.sent.map(\.url) == [IntervalsClient.activitiesURL, StravaClient.activitiesURL])
+        let body = try #require(requests.sent.first?.httpBody)
+        let activities = try #require(JSONSerialization.jsonObject(with: body) as? [[String: Any]])
+        let activity = try #require(activities.first)
+        #expect(activity["calories"] as? Int == (hasWeight ? 46 : nil))
+        #expect(activity["icu_weight"] == nil && activity["weight"] == nil)
+        #expect(requests.sent.last?.httpBody == StravaActivity.build(workout: workout, summary: summary).formEncoded)
+    }
+
     @Test("saves a workout with pauses and associated active energy")
     func save() async throws {
         let health = client()
@@ -137,7 +170,7 @@ struct HealthClientTests {
         let pause = DateInterval(start: start.addingTimeInterval(600), duration: 600)
         let summary = WorkoutSummary(startedAt: start, elapsed: 2400, activeSeconds: 1800, timers: [], pauses: [pause])
 
-        await health.save(summary)
+        await health.save(health.estimateCalories(for: summary))
 
         let workout = try #require(store.saved.first)
         #expect(workout.start == start)
@@ -163,7 +196,7 @@ struct HealthClientTests {
         store.energy = .sharingAuthorized
         let summary = WorkoutSummary(startedAt: .now, elapsed: 3600, activeSeconds: 60, timers: [])
 
-        await health.save(summary)
+        await health.save(health.estimateCalories(for: summary))
 
         let workout = try #require(store.saved.first)
         #expect(workout.end == summary.startedAt.addingTimeInterval(60))

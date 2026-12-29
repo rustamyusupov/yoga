@@ -8,6 +8,7 @@ struct IntervalsActivity: Encodable, Equatable {
     let startDateLocal: String
     let elapsedTime: Int
     let movingTime: Int
+    let calories: Int32?
     let description: String
 
     enum CodingKeys: String, CodingKey {
@@ -16,7 +17,7 @@ struct IntervalsActivity: Encodable, Equatable {
         case startDateLocal = "start_date_local"
         case elapsedTime = "elapsed_time"
         case movingTime = "moving_time"
-        case description
+        case calories, description
     }
 
     static func build(
@@ -24,7 +25,9 @@ struct IntervalsActivity: Encodable, Equatable {
         summary: WorkoutSummary,
         timeZone: TimeZone = .current
     ) -> IntervalsActivity {
-        IntervalsActivity(
+        let calories = summary.activeKilocalories.flatMap { Int32(exactly: $0.rounded()) }
+
+        return IntervalsActivity(
             // stable per workout, so a retry updates instead of duplicating
             externalId: "yoga-\(Int(summary.startedAt.timeIntervalSince1970))",
             type: workout.sport,
@@ -32,6 +35,7 @@ struct IntervalsActivity: Encodable, Equatable {
             startDateLocal: StravaActivity.localISO(summary.startedAt, timeZone: timeZone),
             elapsedTime: summary.elapsed,
             movingTime: summary.elapsed,
+            calories: workout.sport == "Yoga" ? calories : nil,
             description: StravaActivity.description(summary)
         )
     }

@@ -34,7 +34,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Yoga uses your weight to estimate active calories for completed workouts.</string>
+	<string>Yoga uses your weight to estimate active calories. When connected, Intervals.icu receives the estimate without your weight.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Yoga saves completed workouts and estimated active calories to Apple Health.</string>
 	<key>UIBackgroundModes</key>

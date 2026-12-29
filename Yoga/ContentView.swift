@@ -58,12 +58,8 @@ struct ContentView: View {
                 sounds.handle(event)
 
                 if case .complete(let summary) = event, let workout {
-                    Task { await health.save(summary) }
-
-                    // Intervals first: it then links the Strava copy instead of importing a stub
                     Task {
-                        await intervals.send(workout: workout, summary: summary)
-                        await strava.send(workout: workout, summary: summary)
+                        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
                     }
                 }
             })

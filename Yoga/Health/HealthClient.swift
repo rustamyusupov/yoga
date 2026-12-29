@@ -100,11 +100,10 @@ final class HealthClient {
               lastSaved != summary.startedAt, saving.insert(summary.startedAt).inserted else { return }
 
         defer { saving.remove(summary.startedAt) }
-        let calories = await activeYogaKilocalories(for: summary)
-        guard status == .connected else { return }
-
         failed.removeAll { $0.startedAt == summary.startedAt }
         do {
+            let canSaveEnergy = store.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized
+            let calories = canSaveEnergy ? summary.activeKilocalories : nil
             try await store.saveWorkout(HealthWorkout(summary: summary, kilocalories: calories))
             lastSaved = summary.startedAt
         } catch {
@@ -118,17 +117,24 @@ final class HealthClient {
         await save(summary)
     }
 
+    func estimateCalories(for summary: WorkoutSummary) async -> WorkoutSummary {
+        var result = summary
+        result.activeKilocalories = await activeYogaKilocalories(for: summary)
+        return result
+    }
+
     func activeYogaKilocalories(for summary: WorkoutSummary) async -> Double? {
+        refresh()
         guard status == .connected, summary.activeSeconds > 0, let store,
               store.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized,
-              let weight = try? await store.latestBodyMass() else { return nil }
+              let weight = try? await store.latestBodyMass(), status == .connected else { return nil }
 
         let kilograms = weight.doubleValue(for: .gramUnit(with: .kilo))
         guard kilograms.isFinite, kilograms > 0 else { return nil }
 
-        let yogaMET = 2.3
+        let netYogaMET = 1.3
         let hours = Double(summary.activeSeconds) / 3600
 
-        return (yogaMET - 1) * kilograms * hours
+        return netYogaMET * kilograms * hours
     }
 }

@@ -23,6 +23,7 @@ struct IntervalsActivityTests {
         #expect(json["start_date_local"] as? String == "2026-07-08T13:00:00")
         #expect(json["elapsed_time"] as? Int == 272)
         #expect(json["moving_time"] as? Int == 272)
+        #expect(json["calories"] == nil)
         #expect(json["description"] as? String == "Cat-Cow — 01:30\nChild’s Pose — 03:00")
     }
 }
@@ -69,8 +70,10 @@ struct IntervalsClientTests {
     }
 
     @Test("failure keeps the summary for retry")
-    func retry() async {
+    func retry() async throws {
         let client = client(responses: [(Data(), 500), (Data("[]".utf8), 200)])
+        var summary = summary
+        summary.activeKilocalories = 1.4
 
         await client.send(workout: workout, summary: summary)
         #expect(client.status == .failed)
@@ -80,6 +83,11 @@ struct IntervalsClientTests {
         #expect(client.status == .connected)
         #expect(client.pending == nil)
         #expect(requests.sent.count == 2)
+        for request in requests.sent {
+            let body = try #require(request.httpBody)
+            let activities = try #require(JSONSerialization.jsonObject(with: body) as? [[String: Any]])
+            #expect(activities.first?["calories"] as? Int == 1)
+        }
     }
 
     @Test("stores a trimmed key and clears an empty one")

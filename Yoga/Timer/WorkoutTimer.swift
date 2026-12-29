@@ -7,6 +7,7 @@ struct WorkoutSummary: Equatable, Sendable {
     let activeSeconds: Int
     let timers: [Interval]
     var pauses: [DateInterval] = []
+    var activeKilocalories: Double?
 }
 
 /// Port of `timer.js`. Counts by wall-clock `Date`, not by ticks, so it catches up
