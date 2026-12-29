@@ -22,6 +22,10 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: Yoga/Yoga.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     info:
       path: Yoga/Info.plist
       properties:

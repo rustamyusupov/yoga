@@ -69,6 +69,7 @@
 		4FA4CF996C36D5D516104DFD /* SoundPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundPlayer.swift; sourceTree = "<group>"; };
 		59A42F80823AF4C7534787C1 /* yoga.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = yoga.json; sourceTree = "<group>"; };
 		61DC0A7231A8E7EE693A9D10 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
+		6BE1A9448DA8EFE931BE02D6 /* Yoga.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Yoga.entitlements; sourceTree = "<group>"; };
 		72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTimer.swift; sourceTree = "<group>"; };
 		7324A19698EE9BAD7DFF7C41 /* TimeFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeFormat.swift; sourceTree = "<group>"; };
 		75E0CAEC1FAEBD9FE8531FCE /* WorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutView.swift; sourceTree = "<group>"; };
@@ -156,6 +157,7 @@
 				A620B936C4C291C7929B09F6 /* Assets.xcassets */,
 				24615A657F31D9FEF61E744F /* ContentView.swift */,
 				1E8018D9EBD0A23A1F6B09BB /* Info.plist */,
+				6BE1A9448DA8EFE931BE02D6 /* Yoga.entitlements */,
 				3ECF7597DBEEF953D36220AD /* YogaApp.swift */,
 				5559FEC64C0C7E646596F524 /* Intervals */,
 				E62E480A0BFCC9FCA00766E9 /* Model */,
@@ -414,6 +416,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Yoga/Yoga.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Yoga/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -578,6 +581,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Yoga/Yoga.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Yoga/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
