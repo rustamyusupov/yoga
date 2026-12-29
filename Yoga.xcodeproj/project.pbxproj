@@ -10,12 +10,15 @@
 		17F6DE44462CADB10D2F9DEA /* WorkoutStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */; };
 		185C9705CF19F20518DA6112 /* YogaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECF7597DBEEF953D36220AD /* YogaApp.swift */; };
 		1A64F9B5A246B6B57EEDB461 /* beep_short.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0CDDE9612CBE7EFD46279F76 /* beep_short.wav */; };
+		21B42ECC18A8FCA4662C7597 /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B253EA7C3DEC238FF84426D7 /* HealthClientTests.swift */; };
 		228F3725C73FF455608FA787 /* yoga.json in Resources */ = {isa = PBXBuildFile; fileRef = 59A42F80823AF4C7534787C1 /* yoga.json */; };
 		23977BFA85B79B5D41F747AE /* StravaButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07A04113D8C26C43926A87 /* StravaButton.swift */; };
 		2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */; };
+		3093A6E0E2F99475DED07FB5 /* HealthButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606988F07175F3FE5E1810C8 /* HealthButton.swift */; };
 		35A2B3AABA5BFB8C434621C1 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7029FA0AD8DB46BA9272F9C /* Workout.swift */; };
 		40E3A6C939A5F01D19B3CDB0 /* beep_long.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FF7178694EAA8A43F3D7100 /* beep_long.wav */; };
 		4772E168377F807377A23024 /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E015CEF72315832EF2826362 /* SecretStore.swift */; };
+		53F5EE500D09B21B6BF35FA6 /* HealthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C8EE9C38DB8EA9A05D4790B /* HealthClient.swift */; };
 		5540AD9FF9E77F5650197E8E /* WorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E0CAEC1FAEBD9FE8531FCE /* WorkoutView.swift */; };
 		55F8965D3CBBDD20A90D1833 /* WorkoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53277E807DAB15F45B0EFF2 /* WorkoutStore.swift */; };
 		5887C028F7821B6F9D3D3154 /* silence.wav in Resources */ = {isa = PBXBuildFile; fileRef = A303564D76B927FE5062BA4A /* silence.wav */; };
@@ -68,6 +71,7 @@
 		4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStoreTests.swift; sourceTree = "<group>"; };
 		4FA4CF996C36D5D516104DFD /* SoundPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundPlayer.swift; sourceTree = "<group>"; };
 		59A42F80823AF4C7534787C1 /* yoga.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = yoga.json; sourceTree = "<group>"; };
+		606988F07175F3FE5E1810C8 /* HealthButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthButton.swift; sourceTree = "<group>"; };
 		61DC0A7231A8E7EE693A9D10 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		6BE1A9448DA8EFE931BE02D6 /* Yoga.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Yoga.entitlements; sourceTree = "<group>"; };
 		72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTimer.swift; sourceTree = "<group>"; };
@@ -81,9 +85,11 @@
 		8CCDEF22FD68431EF746965B /* EmptyWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyWorkoutView.swift; sourceTree = "<group>"; };
 		96F943E2FB7404C723A5E071 /* WorkoutParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutParserTests.swift; sourceTree = "<group>"; };
 		9B50A8A9E3B83FA4E0CA5006 /* StravaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StravaClient.swift; sourceTree = "<group>"; };
+		9C8EE9C38DB8EA9A05D4790B /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
 		A303564D76B927FE5062BA4A /* silence.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = silence.wav; sourceTree = "<group>"; };
 		A620B936C4C291C7929B09F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AD07A04113D8C26C43926A87 /* StravaButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StravaButton.swift; sourceTree = "<group>"; };
+		B253EA7C3DEC238FF84426D7 /* HealthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClientTests.swift; sourceTree = "<group>"; };
 		B7029FA0AD8DB46BA9272F9C /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
 		E015CEF72315832EF2826362 /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
 		F53277E807DAB15F45B0EFF2 /* WorkoutStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStore.swift; sourceTree = "<group>"; };
@@ -109,6 +115,7 @@
 			isa = PBXGroup;
 			children = (
 				8CCDEF22FD68431EF746965B /* EmptyWorkoutView.swift */,
+				606988F07175F3FE5E1810C8 /* HealthButton.swift */,
 				816D09C68A9A574F8CD803D2 /* IntervalsButton.swift */,
 				AD07A04113D8C26C43926A87 /* StravaButton.swift */,
 				75E0CAEC1FAEBD9FE8531FCE /* WorkoutView.swift */,
@@ -159,6 +166,7 @@
 				1E8018D9EBD0A23A1F6B09BB /* Info.plist */,
 				6BE1A9448DA8EFE931BE02D6 /* Yoga.entitlements */,
 				3ECF7597DBEEF953D36220AD /* YogaApp.swift */,
+				AA0BF4B16B3E132986ACA341 /* Health */,
 				5559FEC64C0C7E646596F524 /* Intervals */,
 				E62E480A0BFCC9FCA00766E9 /* Model */,
 				E084B83C5D9D80B42BE67ECD /* Resources */,
@@ -191,6 +199,14 @@
 			path = Sound;
 			sourceTree = "<group>";
 		};
+		AA0BF4B16B3E132986ACA341 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				9C8EE9C38DB8EA9A05D4790B /* HealthClient.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
 		B0DC568E6FD8AF93DDFA29F7 /* Sounds */ = {
 			isa = PBXGroup;
 			children = (
@@ -204,6 +220,7 @@
 		CE89737985962F6BEF1FDE9B /* YogaTests */ = {
 			isa = PBXGroup;
 			children = (
+				B253EA7C3DEC238FF84426D7 /* HealthClientTests.swift */,
 				00442810D446BC7E5DA0CBEB /* IntervalsTests.swift */,
 				F7E557D73762D0887C4F28B4 /* Requests.swift */,
 				241D060F0712F177EC8789B1 /* StravaTests.swift */,
@@ -346,6 +363,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				21B42ECC18A8FCA4662C7597 /* HealthClientTests.swift in Sources */,
 				613380F54605A968C51AC3BA /* IntervalsTests.swift in Sources */,
 				CE99BAF5E56B08E9A34B3191 /* Requests.swift in Sources */,
 				725685E9D0762CE7CC387339 /* StravaTests.swift in Sources */,
@@ -362,6 +380,8 @@
 				834385FEBB2B56A7EA71B559 /* AppInfo.swift in Sources */,
 				9BB5659EFA8CB82282768A48 /* ContentView.swift in Sources */,
 				E9204751343B761D2C33C561 /* EmptyWorkoutView.swift in Sources */,
+				3093A6E0E2F99475DED07FB5 /* HealthButton.swift in Sources */,
+				53F5EE500D09B21B6BF35FA6 /* HealthClient.swift in Sources */,
 				DB7F065FD1AF809BFE46A8AF /* Interval.swift in Sources */,
 				757A2E66B0AD4C903C1ABF18 /* IntervalsActivity.swift in Sources */,
 				BC1510D2014DEC885FBD7DDF /* IntervalsButton.swift in Sources */,

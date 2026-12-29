@@ -32,6 +32,8 @@ targets:
         CFBundleDisplayName: Yoga
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHealthShareUsageDescription: Yoga uses your weight to estimate active calories for completed workouts.
+        NSHealthUpdateUsageDescription: Yoga saves completed workouts and estimated active calories to Apple Health.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]

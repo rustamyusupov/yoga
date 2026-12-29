@@ -1,17 +1,19 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var store = WorkoutStore()
     @State private var timer = WorkoutTimer(timers: [])
     @State private var sounds = WorkoutSounds(player: SoundPlayer())
     @State private var strava = StravaClient()
     @State private var intervals = IntervalsClient()
+    @State private var health = HealthClient()
 
     var body: some View {
         NavigationStack {
             Group {
                 if let workout = store.workout, !workout.timers.isEmpty {
-                    WorkoutView(workout: workout, timer: timer, strava: strava, intervals: intervals)
+                    WorkoutView(workout: workout, timer: timer, strava: strava, intervals: intervals, health: health)
                 } else {
                     EmptyWorkoutView(action: importFromPasteboard)
                 }
@@ -46,6 +48,9 @@ struct ContentView: View {
             if store.workout == nil, store.url != nil {
                 await store.reload()
             }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { health.refresh() }
         }
         .onChange(of: store.workout, initial: true) { _, workout in
             timer.reset()

@@ -33,6 +33,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Yoga uses your weight to estimate active calories for completed workouts.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Yoga saves completed workouts and estimated active calories to Apple Health.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

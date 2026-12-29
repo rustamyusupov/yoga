@@ -5,6 +5,7 @@ struct WorkoutView: View {
     let timer: WorkoutTimer
     let strava: StravaClient
     let intervals: IntervalsClient
+    let health: HealthClient
 
     var body: some View {
         VStack(spacing: 24) {
@@ -37,7 +38,7 @@ struct WorkoutView: View {
                             .id(interval.id)
                     }
 
-                    FooterView(strava: strava, intervals: intervals)
+                    FooterView(strava: strava, intervals: intervals, health: health)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 24, leading: 16, bottom: 8, trailing: 16))
                 }
@@ -90,16 +91,27 @@ struct IntervalRow: View {
 struct FooterView: View {
     let strava: StravaClient
     let intervals: IntervalsClient
+    let health: HealthClient
 
     var body: some View {
-        HStack(spacing: 16) {
-            StravaButton(strava: strava)
-            IntervalsButton(intervals: intervals)
+        HStack(alignment: .lastTextBaseline) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { integrations }
+                VStack(alignment: .leading, spacing: 20) { integrations }
+            }
             Spacer()
             Text(AppInfo.version)
                 .font(.footnote)
                 .foregroundStyle(.tertiary)
+                .fixedSize()
         }
+        .buttonStyle(.borderless)
+    }
+
+    @ViewBuilder private var integrations: some View {
+        HealthButton(health: health)
+        StravaButton(strava: strava)
+        IntervalsButton(intervals: intervals)
     }
 }
 
@@ -118,7 +130,8 @@ struct FooterView: View {
             workout: workout,
             timer: WorkoutTimer(timers: workout.timers),
             strava: StravaClient(store: MemoryStore()),
-            intervals: IntervalsClient(store: MemoryStore())
+            intervals: IntervalsClient(store: MemoryStore()),
+            health: HealthClient()
         )
         .navigationTitle("Yoga")
     }

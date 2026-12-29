@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Footer button: Connect Intervals / Intervals ✓ / Sending… / failed — retry.
 struct IntervalsButton: View {
     let intervals: IntervalsClient
     @State private var askKey = false
     @State private var apiKey = ""
 
     var body: some View {
-        Button(label, action: tap)
+        Button(label.title, action: tap)
+            .accessibilityLabel(label.accessibility)
             .font(.footnote)
             .disabled(intervals.status == .sending)
             .alert("Intervals.icu API", isPresented: $askKey) {
@@ -22,12 +22,12 @@ struct IntervalsButton: View {
             }
     }
 
-    private var label: String {
+    private var label: (title: String, accessibility: String) {
         switch intervals.status {
-        case .disconnected: "Connect Intervals"
-        case .connected: "Intervals ✓"
-        case .sending: "Sending to Intervals…"
-        case .failed: "Intervals failed — retry"
+        case .disconnected: ("Intervals", "Connect Intervals.icu")
+        case .connected: ("Intervals ✓", "Intervals.icu connected")
+        case .sending: ("Intervals…", "Sending to Intervals.icu")
+        case .failed: ("Intervals ↻", "Intervals.icu upload failed. Retry")
         }
     }
 

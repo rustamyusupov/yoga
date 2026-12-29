@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Footer button: Connect Strava / Strava ✓ / Sending… / failed — retry.
 struct StravaButton: View {
     let strava: StravaClient
     @State private var auth = StravaAuth()
@@ -10,7 +9,8 @@ struct StravaButton: View {
     @State private var error: String?
 
     var body: some View {
-        Button(label, action: tap)
+        Button(label.title, action: tap)
+            .accessibilityLabel(label.accessibility)
             .font(.footnote)
             .disabled(strava.status == .sending)
             .alert("Strava API", isPresented: $askCredentials) {
@@ -34,12 +34,12 @@ struct StravaButton: View {
             }
     }
 
-    private var label: String {
+    private var label: (title: String, accessibility: String) {
         switch strava.status {
-        case .disconnected: "Connect Strava"
-        case .connected: "Strava ✓"
-        case .sending: "Sending to Strava…"
-        case .failed: "Strava failed — retry"
+        case .disconnected: ("Strava", "Connect Strava")
+        case .connected: ("Strava ✓", "Strava connected")
+        case .sending: ("Strava…", "Sending to Strava")
+        case .failed: ("Strava ↻", "Strava upload failed. Retry")
         }
     }
 
