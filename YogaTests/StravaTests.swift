@@ -8,7 +8,7 @@ private let workout = Workout(
     timers: [Interval(id: 0, name: "Cat-Cow", time: 90), Interval(id: 1, name: "Child’s Pose", time: 180)]
 )
 private let startedAt = Date(timeIntervalSince1970: 1_783_504_800) // 2026-07-08T10:00:00Z
-private let summary = WorkoutSummary(startedAt: startedAt, elapsed: 272, timers: workout.timers)
+private let summary = WorkoutSummary(startedAt: startedAt, elapsed: 272, activeSeconds: 240, timers: workout.timers)
 
 @Suite("StravaActivity")
 struct StravaActivityTests {

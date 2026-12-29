@@ -5,9 +5,21 @@ import Observation
 protocol HealthStore {
     func authorizationStatus(for type: HKObjectType) -> HKAuthorizationStatus
     func requestAuthorization(toShare: Set<HKSampleType>, read: Set<HKObjectType>) async throws
+    func latestBodyMass() async throws -> HKQuantity?
 }
 
-extension HKHealthStore: HealthStore {}
+extension HKHealthStore: HealthStore {
+    func latestBodyMass() async throws -> HKQuantity? {
+        let predicate = HKQuery.predicateForSamples(withStart: nil, end: .now, options: .strictEndDate)
+        let query = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.bodyMass), predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1
+        )
+
+        return try await query.result(for: self).first?.quantity
+    }
+}
 
 @MainActor
 @Observable
@@ -72,5 +84,19 @@ final class HealthClient {
     func disconnect() {
         defaults.removeObject(forKey: Self.enabledKey)
         status = .disconnected
+    }
+
+    func activeYogaKilocalories(for summary: WorkoutSummary) async -> Double? {
+        guard status == .connected, summary.activeSeconds > 0, let store,
+              store.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized,
+              let weight = try? await store.latestBodyMass() else { return nil }
+
+        let kilograms = weight.doubleValue(for: .gramUnit(with: .kilo))
+        guard kilograms.isFinite, kilograms > 0 else { return nil }
+
+        let yogaMET = 2.3
+        let hours = Double(summary.activeSeconds) / 3600
+
+        return (yogaMET - 1) * kilograms * hours
     }
 }

@@ -80,17 +80,74 @@ struct HealthClientTests {
         try await health.connect()
         #expect(health.status == .unavailable)
     }
+
+    @Test("estimates only active calories for yoga, excluding pauses and resting energy")
+    func activeCalories() async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70)
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 2400, activeSeconds: 1800, timers: [])
+
+        let calories = try #require(await health.activeYogaKilocalories(for: summary))
+        #expect(abs(calories - 45.5) < 0.0001)
+
+        store.weight = HKQuantity(unit: .pound(), doubleValue: 150)
+        let updated = try #require(await health.activeYogaKilocalories(for: summary))
+        #expect(abs(updated - 44.225) < 0.001)
+    }
+
+    @Test("missing weight, invalid weight or a read error leave calories unset")
+    func noWeight() async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 600, activeSeconds: 600, timers: [])
+
+        #expect(await health.activeYogaKilocalories(for: summary) == nil)
+        store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 0)
+        #expect(await health.activeYogaKilocalories(for: summary) == nil)
+        store.error = HKError(.errorDatabaseInaccessible)
+        #expect(await health.activeYogaKilocalories(for: summary) == nil)
+        #expect(health.status == .connected)
+    }
+
+    @Test("skips weight reads without energy access, active time or a connection")
+    func skipWeightRead() async throws {
+        let health = client()
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 600, activeSeconds: 600, timers: [])
+        let empty = WorkoutSummary(startedAt: .now, elapsed: 30, activeSeconds: 0, timers: [])
+
+        try await health.connect()
+        #expect(await health.activeYogaKilocalories(for: summary) == nil)
+        store.energy = .sharingAuthorized
+        #expect(await health.activeYogaKilocalories(for: empty) == nil)
+        health.disconnect()
+        #expect(await health.activeYogaKilocalories(for: summary) == nil)
+        #expect(store.weightReads == 0)
+    }
 }
 
 @MainActor
 private final class TestHealthStore: HealthStore {
     var workouts: HKAuthorizationStatus = .sharingAuthorized
+    var energy: HKAuthorizationStatus = .sharingDenied
+    var weight: HKQuantity?
+    var weightReads = 0
     var error: Error?
     var read: Set<HKObjectType> = []
     var write: Set<HKSampleType> = []
 
     func authorizationStatus(for type: HKObjectType) -> HKAuthorizationStatus {
-        type == .workoutType() ? workouts : .sharingDenied
+        if type == .workoutType() { return workouts }
+        if type == HKQuantityType(.activeEnergyBurned) { return energy }
+        return .sharingDenied
+    }
+
+    func latestBodyMass() async throws -> HKQuantity? {
+        weightReads += 1
+        if let error { throw error }
+        return weight
     }
 
     func requestAuthorization(toShare: Set<HKSampleType>, read: Set<HKObjectType>) async throws {

@@ -4,6 +4,7 @@ import Observation
 struct WorkoutSummary: Equatable, Sendable {
     let startedAt: Date
     let elapsed: Int
+    let activeSeconds: Int
     let timers: [Interval]
 }
 
@@ -37,6 +38,7 @@ final class WorkoutTimer {
     var activeIndex: Int? { seconds > 0 || isRunning ? index : nil }
     var current: Interval? { timers.indices.contains(index) ? timers[index] : nil }
 
+    @ObservationIgnored private var activeSeconds = 0
     @ObservationIgnored private var lastTime: Date?
     @ObservationIgnored private var ticker: Ticker?
     @ObservationIgnored private let now: () -> Date
@@ -60,8 +62,9 @@ final class WorkoutTimer {
     func toggle() {
         guard let current else { return }
 
-        if !isRunning, seconds == 0 {
+        if startedAt == nil {
             startedAt = now()
+            seconds = current.time
             onEvent(.run)
             onEvent(.start(current.name))
         }
@@ -69,9 +72,6 @@ final class WorkoutTimer {
         isRunning.toggle()
 
         if isRunning {
-            if seconds == 0 {
-                seconds = current.time
-            }
             start()
         } else {
             stop()
@@ -82,6 +82,7 @@ final class WorkoutTimer {
         isRunning = false
         seconds = 0
         index = 0
+        activeSeconds = 0
         lastTime = nil
         startedAt = nil
         ticker?.cancel()
@@ -134,6 +135,7 @@ final class WorkoutTimer {
             let before = seconds
             seconds -= step
             elapsed -= step
+            activeSeconds += step
             onEvent(.tick(seconds))
 
             if before > 0, seconds <= 0 {
@@ -154,6 +156,7 @@ final class WorkoutTimer {
         let summary = WorkoutSummary(
             startedAt: startedAt ?? now(),
             elapsed: Int((now().timeIntervalSince(startedAt ?? now())).rounded()),
+            activeSeconds: activeSeconds,
             timers: timers
         )
 

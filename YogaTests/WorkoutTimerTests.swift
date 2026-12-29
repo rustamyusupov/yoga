@@ -122,9 +122,50 @@ struct WorkoutTimerTests {
         let summary = WorkoutSummary(
             startedAt: startedAt,
             elapsed: 4,
+            activeSeconds: 4,
             timers: [Interval(id: 0, name: "first", time: 1), Interval(id: 1, name: "second", time: 1)]
         )
         #expect(events.list.last == .complete(summary))
+    }
+
+    @Test("active time excludes pauses, including a pause at zero")
+    func activeTime() throws {
+        let (timer, events) = make([2, 1])
+        let startedAt = clock.date
+
+        timer.toggle()
+        run(timer, seconds: 1)
+        timer.toggle()
+        run(timer, seconds: 10)
+        timer.toggle()
+        run(timer, seconds: 1)
+        #expect(timer.seconds == 0)
+        timer.toggle()
+        run(timer, seconds: 20)
+        timer.toggle()
+        run(timer, seconds: 3)
+
+        let summary = try #require(events.summary)
+        #expect(summary.startedAt == startedAt)
+        #expect(summary.elapsed == 35)
+        #expect(summary.activeSeconds == 5)
+        #expect(events.list.filter { $0 == .run }.count == 1)
+    }
+
+    @Test("active time excludes skipped intervals and resets between workouts")
+    func skippedTime() throws {
+        let (timer, events) = make([10, 2])
+
+        timer.toggle()
+        run(timer, seconds: 3)
+        timer.reset()
+        timer.toggle()
+        run(timer, seconds: 1)
+        timer.next()
+        run(timer, seconds: 3)
+
+        let summary = try #require(events.summary)
+        #expect(summary.activeSeconds == 4)
     }
 
     @Test("reset stops and clears state")
@@ -182,7 +223,7 @@ struct WorkoutTimerTests {
     }
 
     @Test("catching up past the end completes the workout once")
-    func catchUpToEnd() {
+    func catchUpToEnd() throws {
         let (timer, events) = make([1, 1])
 
         timer.toggle()
@@ -191,6 +232,9 @@ struct WorkoutTimerTests {
 
         #expect(!timer.isRunning)
         #expect(events.list.filter { if case .complete = $0 { true } else { false } }.count == 1)
+        let summary = try #require(events.summary)
+        #expect(summary.elapsed == 60)
+        #expect(summary.activeSeconds == 4)
     }
 
     @Test("toggle on an empty workout does nothing")
@@ -207,4 +251,9 @@ struct WorkoutTimerTests {
 @MainActor
 private final class Events {
     var list: [WorkoutTimer.Event] = []
+
+    var summary: WorkoutSummary? {
+        guard case .complete(let summary) = list.last else { return nil }
+        return summary
+    }
 }
