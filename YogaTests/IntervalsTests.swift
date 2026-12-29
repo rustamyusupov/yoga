@@ -26,6 +26,31 @@ struct IntervalsActivityTests {
         #expect(json["calories"] == nil)
         #expect(json["description"] as? String == "Cat-Cow — 01:30\nChild’s Pose — 03:00")
     }
+
+    @Test("unknown timers stay in the description and only recognized poses get cards")
+    func mixedTimers() throws {
+        let rest = Interval(id: 3, name: "Rest", time: 10)
+        let timers = [workout.timers[0], rest]
+        let finished = WorkoutSummary(startedAt: startedAt, elapsed: 102, activeSeconds: 102, timers: timers)
+        let activity = IntervalsActivity.build(workout: workout, summary: finished)
+
+        #expect(activity.description == "Cat-Cow — 01:30\nRest — 00:10")
+        #expect(activity.strength?.exercises.map(\.name) == ["Cat-Cow"])
+    }
+
+    @Test("omits strength for other sports and yoga plans without known poses")
+    func noCards() throws {
+        let other = Workout(sport: "Workout", timers: workout.timers)
+        let rest = Interval(id: 0, name: "Rest", time: 10)
+        let unknown = WorkoutSummary(startedAt: startedAt, elapsed: 11, activeSeconds: 11, timers: [rest])
+
+        for (plan, finished) in [(other, summary), (workout, unknown)] {
+            let activity = IntervalsActivity.build(workout: plan, summary: finished)
+            let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(activity)) as? [String: Any])
+            #expect(json["strength"] == nil)
+            #expect(json["description"] as? String == StravaActivity.description(finished))
+        }
+    }
 }
 
 @MainActor
@@ -69,6 +94,54 @@ struct IntervalsClientTests {
         #expect(body[0]["external_id"] as? String == "yoga-1783504800")
     }
 
+    @Test("uploads yoga.json as one activity with calories, all timer lines and 11 timed exercises")
+    func yogaCards() async throws {
+        let client = client(responses: [(Data(), 200)])
+        let plan = try yogaPlan()
+        let elapsed = plan.totalTime + plan.timers.count
+        let finished = WorkoutSummary(
+            startedAt: startedAt, elapsed: elapsed, activeSeconds: elapsed,
+            timers: plan.timers, activeKilocalories: 30.6
+        )
+
+        await client.send(workout: plan, summary: finished)
+
+        #expect(requests.sent.count == 1)
+        let data = try #require(requests.sent.first?.httpBody)
+        let activities = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+        #expect(activities.count == 1)
+        let activity = try #require(activities.first)
+        #expect(activity["type"] as? String == "Yoga")
+        #expect(activity["elapsed_time"] as? Int == 1246)
+        #expect(activity["calories"] as? Int == 31)
+        #expect(activity["description"] as? String == StravaActivity.description(finished))
+        let strength = try #require(activity["strength"] as? [String: Any])
+        #expect(strength["source"] as? String == "MANUAL")
+        let exercises = try #require(strength["exercises"] as? [[String: Any]])
+        try #require(exercises.count == 11)
+        #expect(exercises.filter { $0["per_side"] as? Bool == true }.count == 5)
+        #expect(exercises[0]["id"] as? String == "knee-to-chest-stretch")
+        #expect(exercises[0]["per_side"] as? Bool == true)
+        #expect(exercises[0]["category"] as? String == "legs")
+        #expect(exercises[0]["muscles"] as? [String] == ["glutes", "lower-back"])
+        #expect(exercises[0]["secondary"] as? [String] == ["hamstrings"])
+        #expect(exercises[1]["id"] == nil && exercises[6]["id"] == nil)
+        #expect(exercises[6]["name"] as? String == "Locust Pose")
+        #expect(exercises[6]["per_side"] as? Bool == false)
+        #expect(exercises[6]["muscles"] as? [String] == ["lower-back", "glutes"])
+
+        var durations: [Int] = []
+        for exercise in exercises {
+            #expect(exercise["measure"] as? String == "time")
+            let sets = try #require(exercise["sets"] as? [[String: Any]])
+            #expect(sets.count == 1)
+            let hold = try #require(sets.first)
+            #expect(hold["type"] as? String == "normal")
+            durations.append(try #require(hold["seconds"] as? Int))
+        }
+        #expect(durations == [60, 60, 60, 60, 60, 60, 60, 90, 60, 180, 180])
+    }
+
     @Test("failure keeps the summary for retry")
     func retry() async throws {
         let client = client(responses: [(Data(), 500), (Data("[]".utf8), 200)])
@@ -87,6 +160,10 @@ struct IntervalsClientTests {
             let body = try #require(request.httpBody)
             let activities = try #require(JSONSerialization.jsonObject(with: body) as? [[String: Any]])
             #expect(activities.first?["calories"] as? Int == 1)
+            #expect(activities.first?["external_id"] as? String == "yoga-1783504800")
+            let strength = try #require(activities.first?["strength"] as? [String: Any])
+            let exercises = try #require(strength["exercises"] as? [[String: Any]])
+            #expect(exercises.compactMap { $0["name"] as? String } == ["Cat-Cow", "Child’s Pose"])
         }
     }
 

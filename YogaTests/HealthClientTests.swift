@@ -135,7 +135,8 @@ struct HealthClientTests {
         if hasWeight {
             store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70)
         }
-        let summary = WorkoutSummary(startedAt: .now, elapsed: 2400, activeSeconds: 1800, timers: [])
+        let timers = [Interval(id: 0, name: "Sphinx Pose", time: 1799)]
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 2400, activeSeconds: 1800, timers: timers)
         let requests = Requests()
         requests.set([(Data(), 200), (Data(), 201)])
         let intervals = IntervalsClient(store: MemoryStore(), request: { requests.handle($0) })
@@ -144,7 +145,7 @@ struct HealthClientTests {
         let config = StravaConfig(accessToken: "test", refreshToken: "test", expiresAt: .greatestFiniteMagnitude)
         credentials.write(try JSONEncoder().encode(config))
         let strava = StravaClient(store: credentials, request: { requests.handle($0) })
-        let workout = Workout(name: "Yoga", sport: "Yoga", timers: [])
+        let workout = Workout(name: "Yoga", sport: "Yoga", timers: timers)
 
         await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
 
@@ -156,6 +157,9 @@ struct HealthClientTests {
         let activities = try #require(JSONSerialization.jsonObject(with: body) as? [[String: Any]])
         let activity = try #require(activities.first)
         #expect(activity["calories"] as? Int == (hasWeight ? 46 : nil))
+        let strength = try #require(activity["strength"] as? [String: Any])
+        let exercises = try #require(strength["exercises"] as? [[String: Any]])
+        #expect(exercises.first?["id"] as? String == "sphinx")
         #expect(activity["icu_weight"] == nil && activity["weight"] == nil)
         #expect(requests.sent.last?.httpBody == StravaActivity.build(workout: workout, summary: summary).formEncoded)
     }

@@ -4,7 +4,7 @@ import Testing
 
 private final class PoseBundle {}
 
-private func yogaPlan() throws -> Workout {
+func yogaPlan() throws -> Workout {
     let url = try #require(Bundle(for: PoseBundle.self).url(forResource: "yoga", withExtension: "json"))
     return try WorkoutParser.parse(Data(contentsOf: url))
 }

@@ -2,6 +2,16 @@ import Foundation
 
 /// Manual activity for `POST /athlete/{id}/activities/manual/bulk`.
 struct IntervalsActivity: Encodable, Equatable {
+    struct Strength: Encodable, Equatable {
+        let source = "MANUAL"
+        let exercises: [IntervalsExercise]
+
+        init?(timers: [Interval]) {
+            exercises = IntervalsExercise.build(from: timers)
+            guard !exercises.isEmpty else { return nil }
+        }
+    }
+
     let externalId: String
     let type: String
     let name: String
@@ -10,6 +20,7 @@ struct IntervalsActivity: Encodable, Equatable {
     let movingTime: Int
     let calories: Int32?
     let description: String
+    let strength: Strength?
 
     enum CodingKeys: String, CodingKey {
         case externalId = "external_id"
@@ -17,7 +28,7 @@ struct IntervalsActivity: Encodable, Equatable {
         case startDateLocal = "start_date_local"
         case elapsedTime = "elapsed_time"
         case movingTime = "moving_time"
-        case calories, description
+        case calories, description, strength
     }
 
     static func build(
@@ -25,6 +36,7 @@ struct IntervalsActivity: Encodable, Equatable {
         summary: WorkoutSummary,
         timeZone: TimeZone = .current
     ) -> IntervalsActivity {
+        let isYoga = workout.sport == "Yoga"
         let calories = summary.activeKilocalories.flatMap { Int32(exactly: $0.rounded()) }
 
         return IntervalsActivity(
@@ -35,8 +47,9 @@ struct IntervalsActivity: Encodable, Equatable {
             startDateLocal: StravaActivity.localISO(summary.startedAt, timeZone: timeZone),
             elapsedTime: summary.elapsed,
             movingTime: summary.elapsed,
-            calories: workout.sport == "Yoga" ? calories : nil,
-            description: StravaActivity.description(summary)
+            calories: isYoga ? calories : nil,
+            description: StravaActivity.description(summary),
+            strength: isYoga ? Strength(timers: summary.timers) : nil
         )
     }
 }
