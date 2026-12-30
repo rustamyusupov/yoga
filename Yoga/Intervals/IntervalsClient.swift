@@ -19,6 +19,12 @@ final class IntervalsClient {
 
     typealias Request = @Sendable (URLRequest) async throws -> (Data, Int)
 
+    private static let enabledKey = "intervalsIntegrationEnabled"
+
+    var isEnabled: Bool {
+        didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
+    }
+
     private(set) var status: Status = .disconnected
     private(set) var pending: (Workout, WorkoutSummary)?
 
@@ -26,6 +32,7 @@ final class IntervalsClient {
         didSet { save() }
     }
 
+    private let defaults: UserDefaults
     @ObservationIgnored private let store: SecretStore
     @ObservationIgnored private let request: Request
 
@@ -34,9 +41,12 @@ final class IntervalsClient {
 
     init(
         store: SecretStore = KeychainStore(account: "intervals"),
+        defaults: UserDefaults = .standard,
         request: @escaping Request = IntervalsClient.send
     ) {
         self.store = store
+        self.defaults = defaults
+        isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
         self.request = request
         apiKey = store.read().map { String(decoding: $0, as: UTF8.self) }
         status = isConnected ? .connected : .disconnected
@@ -52,7 +62,7 @@ final class IntervalsClient {
 
     // MARK: Upload
 
-    func upload(workout: Workout, summary: WorkoutSummary) async throws {
+    private func upload(workout: Workout, summary: WorkoutSummary) async throws {
         guard let apiKey, isConnected else {
             throw Failure.notConnected
         }
@@ -74,7 +84,7 @@ final class IntervalsClient {
 
     /// Sends the finished workout; on failure keeps it for `retry()`.
     func send(workout: Workout, summary: WorkoutSummary) async {
-        guard isConnected else { return }
+        guard isEnabled, isConnected else { return }
 
         pending = nil
         status = .sending

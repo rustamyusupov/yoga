@@ -139,12 +139,12 @@ struct HealthClientTests {
         let summary = WorkoutSummary(startedAt: .now, elapsed: 2400, activeSeconds: 1800, timers: timers)
         let requests = Requests()
         requests.set([(Data(), 200), (Data(), 201)])
-        let intervals = IntervalsClient(store: MemoryStore(), request: { requests.handle($0) })
+        let intervals = IntervalsClient(store: MemoryStore(), defaults: defaults, request: { requests.handle($0) })
         intervals.setAPIKey("test")
         let credentials = MemoryStore()
         let config = StravaConfig(accessToken: "test", refreshToken: "test", expiresAt: .greatestFiniteMagnitude)
         credentials.write(try JSONEncoder().encode(config))
-        let strava = StravaClient(store: credentials, request: { requests.handle($0) })
+        let strava = StravaClient(store: credentials, defaults: defaults, request: { requests.handle($0) })
         let workout = Workout(name: "Yoga", sport: "Yoga", timers: timers)
 
         await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
@@ -162,6 +162,36 @@ struct HealthClientTests {
         #expect(exercises.first?["id"] as? String == "sphinx")
         #expect(activity["icu_weight"] == nil && activity["weight"] == nil)
         #expect(requests.sent.last?.httpBody == StravaActivity.build(workout: workout, summary: summary).formEncoded)
+    }
+
+    @Test("each service only receives workouts while enabled", arguments: 0 ... 7)
+    func destinations(mask: Int) async throws {
+        let health = client()
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        let requests = Requests()
+        requests.set([(Data(), 200), (Data(), 201)])
+        let intervals = IntervalsClient(store: MemoryStore(Data("key".utf8)), defaults: defaults, request: { requests.handle($0) })
+        let tokens = StravaConfig(accessToken: "test", refreshToken: "test", expiresAt: .greatestFiniteMagnitude)
+        let credentials = MemoryStore(try JSONEncoder().encode(tokens))
+        let strava = StravaClient(store: credentials, defaults: defaults, request: { requests.handle($0) })
+        let workout = Workout(name: "Yoga", sport: "Yoga", timers: [])
+        let summary = WorkoutSummary(startedAt: .now, elapsed: 60, activeSeconds: 60, timers: [])
+
+        let saveHealth = mask & 1 != 0
+        let sendIntervals = mask & 2 != 0
+        let sendStrava = mask & 4 != 0
+        health.isEnabled = saveHealth
+        intervals.isEnabled = sendIntervals
+        strava.isEnabled = sendStrava
+
+        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
+
+        #expect(store.weightReads == (saveHealth ? 1 : 0))
+        #expect(store.saved.count == (saveHealth ? 1 : 0))
+        let urls = requests.sent.map(\.url)
+        #expect(urls.contains(IntervalsClient.activitiesURL) == sendIntervals)
+        #expect(urls.contains(StravaClient.activitiesURL) == sendStrava)
     }
 
     @Test("saves a workout with pauses and associated active energy")
@@ -234,6 +264,12 @@ struct HealthClientTests {
         store.saveError = HKError(.errorDatabaseInaccessible)
         await health.save(summary)
         #expect(health.canRetry)
+        health.isEnabled = false
+        #expect(!client().isEnabled)
+        await health.retry()
+        #expect(store.attempts.count == 1)
+        health.isEnabled = true
+        #expect(client().status == .connected)
         store.saveError = nil
         await health.retry()
         await health.retry()

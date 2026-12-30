@@ -109,9 +109,9 @@ struct FooterView: View {
     }
 
     @ViewBuilder private var integrations: some View {
-        HealthButton(health: health)
-        StravaButton(strava: strava)
-        IntervalsButton(intervals: intervals)
+        if health.isEnabled { HealthButton(health: health) }
+        if strava.isEnabled { StravaButton(strava: strava) }
+        if intervals.isEnabled { IntervalsButton(intervals: intervals) }
     }
 }
 

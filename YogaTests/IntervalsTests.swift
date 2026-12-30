@@ -56,6 +56,7 @@ struct IntervalsActivityTests {
 @MainActor
 @Suite("IntervalsClient")
 struct IntervalsClientTests {
+    private let defaults = UserDefaults(suiteName: "IntervalsClientTests.\(UUID().uuidString)")!
     private let store = MemoryStore()
     private let requests = Requests()
 
@@ -65,7 +66,7 @@ struct IntervalsClientTests {
         }
         requests.set(responses)
 
-        return IntervalsClient(store: store, request: { [requests] in requests.handle($0) })
+        return IntervalsClient(store: store, defaults: defaults, request: { [requests] in requests.handle($0) })
     }
 
     @Test("starts disconnected without an API key")
@@ -152,6 +153,14 @@ struct IntervalsClientTests {
         #expect(client.status == .failed)
         #expect(client.pending?.1 == summary)
 
+        client.isEnabled = false
+        await client.retry()
+        #expect(requests.sent.count == 1)
+        let restored = IntervalsClient(store: store, defaults: defaults)
+        #expect(!restored.isEnabled)
+        #expect(restored.isConnected)
+
+        client.isEnabled = true
         await client.retry()
         #expect(client.status == .connected)
         #expect(client.pending == nil)

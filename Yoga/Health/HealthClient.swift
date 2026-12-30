@@ -36,6 +36,16 @@ final class HealthClient {
         case workoutAccessDenied
     }
 
+    private static let connectedKey = "healthEnabled"
+    private static let enabledKey = "healthIntegrationEnabled"
+
+    var isEnabled: Bool {
+        didSet {
+            defaults.set(isEnabled, forKey: Self.enabledKey)
+            refresh()
+        }
+    }
+
     private(set) var status: Status = .disconnected
     private var saving: Set<Date> = []
     private var failed: [WorkoutSummary] = []
@@ -46,7 +56,6 @@ final class HealthClient {
 
     private let store: (any HealthStore)?
     private let defaults: UserDefaults
-    private static let enabledKey = "healthEnabled"
 
     init(
         store: (any HealthStore)? = HKHealthStore.isHealthDataAvailable() ? HKHealthStore() : nil,
@@ -54,6 +63,7 @@ final class HealthClient {
     ) {
         self.store = store
         self.defaults = defaults
+        isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
         refresh()
     }
 
@@ -64,13 +74,13 @@ final class HealthClient {
             return
         }
 
-        let enabled = defaults.bool(forKey: Self.enabledKey)
-        status = enabled && store.authorizationStatus(for: .workoutType()) == .sharingAuthorized
+        let connected = defaults.bool(forKey: Self.connectedKey)
+        status = isEnabled && connected && store.authorizationStatus(for: .workoutType()) == .sharingAuthorized
             ? .connected : .disconnected
     }
 
     func connect() async throws {
-        guard status == .disconnected, let store else { return }
+        guard isEnabled, status == .disconnected, let store else { return }
 
         status = .connecting
         defer { if status == .connecting { status = .disconnected } }
@@ -84,12 +94,12 @@ final class HealthClient {
             throw Failure.workoutAccessDenied
         }
 
-        defaults.set(true, forKey: Self.enabledKey)
+        defaults.set(true, forKey: Self.connectedKey)
         status = .connected
     }
 
     func disconnect() {
-        defaults.removeObject(forKey: Self.enabledKey)
+        defaults.removeObject(forKey: Self.connectedKey)
         failed.removeAll()
         status = .disconnected
     }

@@ -37,6 +37,7 @@ struct StravaActivityTests {
 @MainActor
 @Suite("StravaClient")
 struct StravaClientTests {
+    private let defaults = UserDefaults(suiteName: "StravaClientTests.\(UUID().uuidString)")!
     private let store = MemoryStore()
     private let requests = Requests()
 
@@ -48,7 +49,7 @@ struct StravaClientTests {
         store.write(try! JSONEncoder().encode(config))
         requests.set(responses)
 
-        return StravaClient(store: store, request: { [requests] in requests.handle($0) }, now: { now })
+        return StravaClient(store: store, defaults: defaults, request: { [requests] in requests.handle($0) }, now: { now })
     }
 
     private func stored() -> StravaConfig {
@@ -118,6 +119,14 @@ struct StravaClientTests {
         #expect(client.status == .failed)
         #expect(client.pending?.1 == summary)
 
+        client.isEnabled = false
+        await client.retry()
+        #expect(requests.sent.count == 1)
+        let restored = StravaClient(store: store, defaults: defaults)
+        #expect(!restored.isEnabled)
+        #expect(restored.isConnected)
+
+        client.isEnabled = true
         await client.retry()
         #expect(client.status == .connected)
         #expect(client.pending == nil)

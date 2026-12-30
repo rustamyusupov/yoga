@@ -20,6 +20,12 @@ final class StravaClient {
 
     typealias Request = @Sendable (URLRequest) async throws -> (Data, Int)
 
+    private static let enabledKey = "stravaIntegrationEnabled"
+
+    var isEnabled: Bool {
+        didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
+    }
+
     private(set) var status: Status = .disconnected
     private(set) var pending: (Workout, WorkoutSummary)?
 
@@ -27,6 +33,7 @@ final class StravaClient {
         didSet { save() }
     }
 
+    private let defaults: UserDefaults
     @ObservationIgnored private let store: SecretStore
     @ObservationIgnored private let request: Request
     @ObservationIgnored private let now: () -> Date
@@ -37,10 +44,13 @@ final class StravaClient {
 
     init(
         store: SecretStore = KeychainStore(),
+        defaults: UserDefaults = .standard,
         request: @escaping Request = StravaClient.send,
         now: @escaping () -> Date = Date.init
     ) {
         self.store = store
+        self.defaults = defaults
+        isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
         self.request = request
         self.now = now
         config = store.read().flatMap { try? JSONDecoder().decode(StravaConfig.self, from: $0) } ?? StravaConfig()
@@ -132,7 +142,7 @@ final class StravaClient {
 
     // MARK: Upload
 
-    func upload(workout: Workout, summary: WorkoutSummary) async throws {
+    private func upload(workout: Workout, summary: WorkoutSummary) async throws {
         let token = try await accessToken()
 
         var urlRequest = URLRequest(url: Self.activitiesURL)
@@ -151,7 +161,7 @@ final class StravaClient {
 
     /// Sends the finished workout; on failure keeps it for `retry()`.
     func send(workout: Workout, summary: WorkoutSummary) async {
-        guard isConnected else { return }
+        guard isEnabled, isConnected else { return }
 
         pending = nil
         status = .sending

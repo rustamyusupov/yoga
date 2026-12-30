@@ -28,11 +28,19 @@ struct ContentView: View {
                             Task { await store.reload() }
                         }
                         .disabled(store.url == nil)
+                        Divider()
+                        Toggle("Strava", isOn: $strava.isEnabled)
+                            .disabled(strava.status == .sending)
+                        Toggle("Intervals.icu", isOn: $intervals.isEnabled)
+                            .disabled(intervals.status == .sending)
+                        Toggle("Apple Health", isOn: $health.isEnabled)
+                            .disabled(health.status == .connecting || health.isSaving)
                     } label: {
                         if store.isLoading {
                             ProgressView()
                         } else {
                             Image(systemName: "ellipsis")
+                                .accessibilityLabel("More")
                         }
                     }
                     .disabled(store.isLoading)
