@@ -4,6 +4,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var history
+    @State private var showHistory = false
     @State private var historySaveFailed = false
     @State private var store = WorkoutStore()
     @State private var timer = WorkoutTimer(timers: [])
@@ -23,9 +24,14 @@ struct ContentView: View {
             }
             .navigationTitle(store.workout?.name ?? "Yoga")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showHistory) {
+                WorkoutHistoryView()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button("History", systemImage: "clock.arrow.circlepath") { showHistory = true }
+                        Divider()
                         Button("Paste URL", systemImage: "doc.on.clipboard", action: importFromPasteboard)
                         Button("Reload", systemImage: "arrow.clockwise") {
                             Task { await store.reload() }

@@ -25,6 +25,10 @@ final class WorkoutRecord {
         activeKilocalories = summary.activeKilocalories
     }
 
+    var timeZone: TimeZone {
+        TimeZone(identifier: timeZoneIdentifier) ?? .current
+    }
+
     var workout: Workout {
         Workout(name: name, sport: sport, timers: timers)
     }
