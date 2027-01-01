@@ -13,9 +13,13 @@ final class WorkoutRecord {
     var pauses: [DateInterval]
     var activeKilocalories: Double?
 
-    init(workout: Workout, summary: WorkoutSummary, timeZone: TimeZone = .current) {
+    var healthSent: Bool?
+    var intervalsSent: Bool?
+    var stravaSent: Bool?
+
+    init(workout: Workout, summary: WorkoutSummary) {
         startedAt = summary.startedAt
-        timeZoneIdentifier = timeZone.identifier
+        timeZoneIdentifier = summary.timeZone.identifier
         name = workout.name
         sport = workout.sport
         elapsed = summary.elapsed
@@ -23,6 +27,10 @@ final class WorkoutRecord {
         timers = summary.timers
         pauses = summary.pauses
         activeKilocalories = summary.activeKilocalories
+    }
+
+    var pausedSeconds: Int {
+        Int(pauses.reduce(0) { $0 + $1.duration }.rounded())
     }
 
     var timeZone: TimeZone {
@@ -40,7 +48,8 @@ final class WorkoutRecord {
             activeSeconds: activeSeconds,
             timers: timers,
             pauses: pauses,
-            activeKilocalories: activeKilocalories
+            activeKilocalories: activeKilocalories,
+            timeZone: timeZone
         )
     }
 }

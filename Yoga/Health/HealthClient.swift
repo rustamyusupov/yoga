@@ -48,7 +48,7 @@ final class HealthClient {
 
     private(set) var status: Status = .disconnected
     private var saving: Set<Date> = []
-    private var failed: [WorkoutSummary] = []
+    private var failed: [(summary: WorkoutSummary, onResult: ExportResult)] = []
     private var lastSaved: Date?
 
     var isSaving: Bool { !saving.isEmpty }
@@ -104,27 +104,33 @@ final class HealthClient {
         status = .disconnected
     }
 
-    func save(_ summary: WorkoutSummary) async {
+    func save(_ summary: WorkoutSummary, resend: Bool = false, onResult: @escaping ExportResult = { _ in }) async {
         refresh()
         guard status == .connected, let store, summary.activeSeconds > 0,
-              lastSaved != summary.startedAt, saving.insert(summary.startedAt).inserted else { return }
+              resend || lastSaved != summary.startedAt, saving.insert(summary.startedAt).inserted else { return }
 
         defer { saving.remove(summary.startedAt) }
-        failed.removeAll { $0.startedAt == summary.startedAt }
+        discardRetry(for: summary.startedAt)
         do {
             let canSaveEnergy = store.authorizationStatus(for: HKQuantityType(.activeEnergyBurned)) == .sharingAuthorized
             let calories = canSaveEnergy ? summary.activeKilocalories : nil
             try await store.saveWorkout(HealthWorkout(summary: summary, kilocalories: calories))
             lastSaved = summary.startedAt
+            onResult(true)
         } catch {
-            failed.append(summary)
+            failed.append((summary, onResult))
+            onResult(false)
             refresh()
         }
     }
 
+    func discardRetry(for startedAt: Date) {
+        failed.removeAll { $0.summary.startedAt == startedAt }
+    }
+
     func retry() async {
-        guard let summary = failed.first else { return }
-        await save(summary)
+        guard let (summary, onResult) = failed.first else { return }
+        await save(summary, resend: true, onResult: onResult)
     }
 
     func estimateCalories(for summary: WorkoutSummary) async -> WorkoutSummary {

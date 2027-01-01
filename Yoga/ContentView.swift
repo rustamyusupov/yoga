@@ -5,15 +5,16 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var history
     @State private var showHistory = false
-    @State private var historySaveFailed = false
+    @State private var exports = WorkoutExports()
     @State private var store = WorkoutStore()
     @State private var timer = WorkoutTimer(timers: [])
     @State private var sounds = WorkoutSounds(player: SoundPlayer())
-    @State private var strava = StravaClient()
-    @State private var intervals = IntervalsClient()
-    @State private var health = HealthClient()
 
     var body: some View {
+        @Bindable var strava = exports.strava
+        @Bindable var intervals = exports.intervals
+        @Bindable var health = exports.health
+
         NavigationStack {
             Group {
                 if let workout = store.workout, !workout.timers.isEmpty {
@@ -25,7 +26,7 @@ struct ContentView: View {
             .navigationTitle(store.workout?.name ?? "Yoga")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showHistory) {
-                WorkoutHistoryView()
+                WorkoutHistoryView(exports: exports)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -61,10 +62,10 @@ struct ContentView: View {
                 Text(errorMessage)
             }
         }
-        .alert("History save failed", isPresented: $historySaveFailed) {
+        .alert("History save failed", isPresented: $exports.saveFailed) {
             Button("OK") {}
         } message: {
-            Text("Some workout data could not be saved on this device. Exports will still be attempted.")
+            Text("Some workout data could not be saved on this device. Check your available storage.")
         }
         .task {
             if store.workout == nil, store.url != nil {
@@ -77,19 +78,11 @@ struct ContentView: View {
         .onChange(of: store.workout, initial: true) { _, workout in
             timer.reset()
             timer = WorkoutTimer(timers: workout?.timers ?? [], onEvent: {
-                [sounds, strava, intervals, health, history, saveFailed = $historySaveFailed] event in
+                [sounds, exports, history] event in
                 sounds.handle(event)
 
                 if case .complete(let summary) = event, let workout {
-                    summary.complete(
-                        workout: workout,
-                        history: history,
-                        health: health,
-                        intervals: intervals,
-                        strava: strava
-                    ) {
-                        saveFailed.wrappedValue = true
-                    }
+                    exports.complete(summary, workout: workout, history: history)
                 }
             })
         }

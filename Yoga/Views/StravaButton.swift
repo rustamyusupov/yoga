@@ -3,6 +3,7 @@ import SwiftUI
 struct StravaButton: View {
     let strava: StravaClient
     @State private var auth = StravaAuth()
+    @State private var showFailure = false
     @State private var askCredentials = false
     @State private var clientId = ""
     @State private var clientSecret = ""
@@ -13,6 +14,13 @@ struct StravaButton: View {
             .accessibilityLabel(label.accessibility)
             .font(.footnote)
             .disabled(strava.status == .sending)
+            .alert("Couldn’t send to Strava", isPresented: $showFailure) {
+                Button("Retry") { Task { await strava.retry() } }
+                Button("Reconnect") { connect() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Check Strava first. Sending this workout again may create a duplicate.")
+            }
             .alert("Strava API", isPresented: $askCredentials) {
                 TextField("Client ID", text: $clientId)
                     .keyboardType(.numberPad)
@@ -45,7 +53,7 @@ struct StravaButton: View {
 
     private func tap() {
         if strava.status == .failed {
-            Task { await strava.retry() }
+            showFailure = true
         } else if strava.hasCredentials {
             connect()
         } else {

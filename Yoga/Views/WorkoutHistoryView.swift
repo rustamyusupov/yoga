@@ -2,6 +2,8 @@ import SwiftData
 import SwiftUI
 
 struct WorkoutHistoryView: View {
+    let exports: WorkoutExports
+
     @Environment(\.modelContext) private var history
     @Query(sort: \WorkoutRecord.startedAt, order: .reverse) private var records: [WorkoutRecord]
     @State private var pendingDeletion: WorkoutRecord?
@@ -10,7 +12,7 @@ struct WorkoutHistoryView: View {
     var body: some View {
         List(records) { record in
             NavigationLink {
-                WorkoutDetailsView(record: record)
+                WorkoutDetailsView(record: record, exports: exports)
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
@@ -36,8 +38,10 @@ struct WorkoutHistoryView: View {
                 .padding(.vertical, 4)
             }
             .swipeActions(allowsFullSwipe: false) {
-                Button("Delete", systemImage: "trash", role: .destructive) {
-                    pendingDeletion = record
+                if !exports.busy.contains(record.startedAt) {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        pendingDeletion = record
+                    }
                 }
             }
         }
@@ -53,9 +57,11 @@ struct WorkoutHistoryView: View {
             set: { if !$0 { pendingDeletion = nil } }
         ), presenting: pendingDeletion) { record in
             Button("Delete", role: .destructive) {
+                let start = record.startedAt
                 history.delete(record)
                 do {
                     try history.save()
+                    exports.discardRetries(for: start)
                 } catch {
                     history.rollback()
                     deletionFailed = true

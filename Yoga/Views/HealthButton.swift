@@ -18,7 +18,7 @@ struct HealthButton: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 if health.canRetry {
-                    Text("Retry saving to Apple Health. Disconnecting will discard unsaved workouts.")
+                    Text("Retry saving to Apple Health. Disconnecting will clear pending retries but keep your workout history.")
                 } else {
                     Text("Yoga will stop saving workouts. Existing workouts and Health permissions will stay unchanged.")
                 }

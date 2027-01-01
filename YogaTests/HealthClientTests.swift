@@ -204,12 +204,9 @@ struct HealthClientTests {
     ) async throws -> WorkoutSummary {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: WorkoutRecord.self, configurations: configuration)
-        let export = summary.complete(
-            workout: workout, history: container.mainContext, health: health, intervals: intervals, strava: strava
-        ) {
-            Issue.record("Could not save workout")
-        }
-        await export.value
+        let exports = WorkoutExports(health: health, intervals: intervals, strava: strava)
+        await exports.complete(summary, workout: workout, history: container.mainContext).value
+        #expect(!exports.saveFailed)
 
         let records = try ModelContext(container).fetch(FetchDescriptor<WorkoutRecord>())
         #expect(records.count == 1)
@@ -298,6 +295,44 @@ struct HealthClientTests {
         #expect(!health.canRetry)
         let saved = try #require(store.saved.first)
         #expect(store.attempts == [saved.syncID, saved.syncID])
+    }
+
+    @Test("manual Health export after reconnect preserves pauses, calories and sync IDs")
+    func historyExport() async throws {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WorkoutRecord.self, configurations: configuration)
+        let health = client()
+        let exports = WorkoutExports(
+            health: health,
+            intervals: IntervalsClient(store: MemoryStore(), defaults: defaults),
+            strava: StravaClient(store: MemoryStore(), defaults: defaults)
+        )
+        let start = Date.now
+        let pause = DateInterval(start: start.addingTimeInterval(30), duration: 10)
+        let summary = WorkoutSummary(startedAt: start, elapsed: 70, activeSeconds: 60, timers: [], pauses: [pause])
+        try await health.connect()
+        store.energy = .sharingAuthorized
+        store.weight = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70)
+        store.saveError = HKError(.errorDatabaseInaccessible)
+        await exports.complete(summary, workout: .empty, history: container.mainContext).value
+        let record = try #require(container.mainContext.fetch(FetchDescriptor<WorkoutRecord>()).first)
+        #expect(record.healthSent == false)
+
+        store.saveError = nil
+        await health.retry()
+        #expect(record.healthSent == true)
+        health.disconnect()
+        await exports.send(record, to: .health)
+        #expect(store.attempts.count == 2)
+        try await health.connect()
+        store.weight = nil
+        await exports.send(record, to: .health)
+        #expect(store.saved.count == 2)
+        #expect(Set(store.attempts).count == 1)
+        #expect(store.saved.last?.pauses == [pause])
+        #expect(store.saved.last?.kilocalories == record.activeKilocalories)
+        #expect(store.weightReads == 1)
+        #expect(record.intervalsSent == nil && record.stravaSent == nil)
     }
 
     @Test("skips empty, disconnected and unauthorized workouts")

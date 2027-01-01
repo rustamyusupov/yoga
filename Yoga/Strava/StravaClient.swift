@@ -27,7 +27,7 @@ final class StravaClient {
     }
 
     private(set) var status: Status = .disconnected
-    private(set) var pending: (Workout, WorkoutSummary)?
+    private(set) var pending: (Workout, WorkoutSummary, ExportResult)?
 
     @ObservationIgnored private(set) var config: StravaConfig {
         didSet { save() }
@@ -95,10 +95,12 @@ final class StravaClient {
     /// Exchanges the OAuth `code` from the redirect for tokens.
     func exchange(code: String) async throws {
         _ = try await requestToken([("grant_type", "authorization_code"), ("code", code)])
+        pending = nil
         status = .connected
     }
 
     func disconnect() {
+        pending = nil
         config = StravaConfig(clientId: config.clientId, clientSecret: config.clientSecret)
         status = .disconnected
     }
@@ -149,7 +151,7 @@ final class StravaClient {
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         urlRequest.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        urlRequest.httpBody = StravaActivity.build(workout: workout, summary: summary).formEncoded
+        urlRequest.httpBody = StravaActivity.build(workout: workout, summary: summary, timeZone: summary.timeZone).formEncoded
 
         let (_, code) = try await request(urlRequest)
 
@@ -160,7 +162,7 @@ final class StravaClient {
     }
 
     /// Sends the finished workout; on failure keeps it for `retry()`.
-    func send(workout: Workout, summary: WorkoutSummary) async {
+    func send(workout: Workout, summary: WorkoutSummary, onResult: @escaping ExportResult = { _ in }) async {
         guard isEnabled, isConnected else { return }
 
         pending = nil
@@ -169,17 +171,26 @@ final class StravaClient {
         do {
             try await upload(workout: workout, summary: summary)
             status = .connected
+            onResult(true)
         } catch {
             print("strava upload:", error)
-            pending = (workout, summary)
+            pending = (workout, summary, onResult)
             status = .failed
+            onResult(false)
         }
     }
 
-    func retry() async {
-        guard let (workout, summary) = pending else { return }
+    func discardRetry(for startedAt: Date) {
+        guard pending?.1.startedAt == startedAt else { return }
 
-        await send(workout: workout, summary: summary)
+        pending = nil
+        status = isConnected ? .connected : .disconnected
+    }
+
+    func retry() async {
+        guard let (workout, summary, onResult) = pending else { return }
+
+        await send(workout: workout, summary: summary, onResult: onResult)
     }
 
     // MARK: Persistence & transport

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct IntervalsButton: View {
     let intervals: IntervalsClient
+    @State private var showFailure = false
     @State private var askKey = false
     @State private var apiKey = ""
 
@@ -10,6 +11,11 @@ struct IntervalsButton: View {
             .accessibilityLabel(label.accessibility)
             .font(.footnote)
             .disabled(intervals.status == .sending)
+            .alert("Couldn’t send to Intervals.icu", isPresented: $showFailure) {
+                Button("Retry") { Task { await intervals.retry() } }
+                Button("Change API key") { askKey = true }
+                Button("Cancel", role: .cancel) {}
+            }
             .alert("Intervals.icu API", isPresented: $askKey) {
                 SecureField("API key", text: $apiKey)
                 Button("Save") {
@@ -33,7 +39,7 @@ struct IntervalsButton: View {
 
     private func tap() {
         if intervals.status == .failed {
-            Task { await intervals.retry() }
+            showFailure = true
         } else {
             askKey = true
         }

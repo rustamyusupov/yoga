@@ -26,7 +26,7 @@ final class IntervalsClient {
     }
 
     private(set) var status: Status = .disconnected
-    private(set) var pending: (Workout, WorkoutSummary)?
+    private(set) var pending: (Workout, WorkoutSummary, ExportResult)?
 
     @ObservationIgnored private var apiKey: String? {
         didSet { save() }
@@ -56,6 +56,7 @@ final class IntervalsClient {
 
     /// Key from intervals.icu/settings → Developer Settings.
     func setAPIKey(_ key: String) {
+        pending = nil
         apiKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
         status = isConnected ? .connected : .disconnected
     }
@@ -73,7 +74,7 @@ final class IntervalsClient {
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.httpBody = try JSONEncoder().encode([IntervalsActivity.build(workout: workout, summary: summary)])
+        urlRequest.httpBody = try JSONEncoder().encode([IntervalsActivity.build(workout: workout, summary: summary, timeZone: summary.timeZone)])
 
         let (_, code) = try await request(urlRequest)
 
@@ -83,7 +84,7 @@ final class IntervalsClient {
     }
 
     /// Sends the finished workout; on failure keeps it for `retry()`.
-    func send(workout: Workout, summary: WorkoutSummary) async {
+    func send(workout: Workout, summary: WorkoutSummary, onResult: @escaping ExportResult = { _ in }) async {
         guard isEnabled, isConnected else { return }
 
         pending = nil
@@ -92,17 +93,26 @@ final class IntervalsClient {
         do {
             try await upload(workout: workout, summary: summary)
             status = .connected
+            onResult(true)
         } catch {
             print("intervals upload:", error)
-            pending = (workout, summary)
+            pending = (workout, summary, onResult)
             status = .failed
+            onResult(false)
         }
     }
 
-    func retry() async {
-        guard let (workout, summary) = pending else { return }
+    func discardRetry(for startedAt: Date) {
+        guard pending?.1.startedAt == startedAt else { return }
 
-        await send(workout: workout, summary: summary)
+        pending = nil
+        status = isConnected ? .connected : .disconnected
+    }
+
+    func retry() async {
+        guard let (workout, summary, onResult) = pending else { return }
+
+        await send(workout: workout, summary: summary, onResult: onResult)
     }
 
     // MARK: Persistence & transport
