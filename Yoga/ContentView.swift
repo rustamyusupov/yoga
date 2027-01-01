@@ -1,7 +1,10 @@
+import SwiftData
 import SwiftUI
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var history
+    @State private var historySaveFailed = false
     @State private var store = WorkoutStore()
     @State private var timer = WorkoutTimer(timers: [])
     @State private var sounds = WorkoutSounds(player: SoundPlayer())
@@ -52,6 +55,11 @@ struct ContentView: View {
                 Text(errorMessage)
             }
         }
+        .alert("History save failed", isPresented: $historySaveFailed) {
+            Button("OK") {}
+        } message: {
+            Text("Some workout data could not be saved on this device. Exports will still be attempted.")
+        }
         .task {
             if store.workout == nil, store.url != nil {
                 await store.reload()
@@ -62,12 +70,19 @@ struct ContentView: View {
         }
         .onChange(of: store.workout, initial: true) { _, workout in
             timer.reset()
-            timer = WorkoutTimer(timers: workout?.timers ?? [], onEvent: { [sounds, strava, intervals, health] (event: WorkoutTimer.Event) in
+            timer = WorkoutTimer(timers: workout?.timers ?? [], onEvent: {
+                [sounds, strava, intervals, health, history, saveFailed = $historySaveFailed] event in
                 sounds.handle(event)
 
                 if case .complete(let summary) = event, let workout {
-                    Task {
-                        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
+                    summary.complete(
+                        workout: workout,
+                        history: history,
+                        health: health,
+                        intervals: intervals,
+                        strava: strava
+                    ) {
+                        saveFailed.wrappedValue = true
                     }
                 }
             })
@@ -105,4 +120,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .modelContainer(for: WorkoutRecord.self, inMemory: true)
 }

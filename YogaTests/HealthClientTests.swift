@@ -1,4 +1,5 @@
 import HealthKit
+import SwiftData
 import Testing
 @testable import Yoga
 
@@ -147,8 +148,8 @@ struct HealthClientTests {
         let strava = StravaClient(store: credentials, defaults: defaults, request: { requests.handle($0) })
         let workout = Workout(name: "Yoga", sport: "Yoga", timers: timers)
 
-        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
-
+        let archived = try await complete(workout, summary, health: health, intervals: intervals, strava: strava)
+        #expect(archived.activeKilocalories == (hasWeight ? 45.5 : nil))
         #expect(store.weightReads == 1)
         let saved = try #require(store.saved.first)
         #expect(saved.kilocalories == (hasWeight ? 45.5 : nil))
@@ -185,13 +186,34 @@ struct HealthClientTests {
         intervals.isEnabled = sendIntervals
         strava.isEnabled = sendStrava
 
-        await summary.export(workout: workout, health: health, intervals: intervals, strava: strava)
-
+        let archived = try await complete(workout, summary, health: health, intervals: intervals, strava: strava)
+        #expect(archived == summary)
         #expect(store.weightReads == (saveHealth ? 1 : 0))
         #expect(store.saved.count == (saveHealth ? 1 : 0))
         let urls = requests.sent.map(\.url)
         #expect(urls.contains(IntervalsClient.activitiesURL) == sendIntervals)
         #expect(urls.contains(StravaClient.activitiesURL) == sendStrava)
+    }
+
+    private func complete(
+        _ workout: Workout,
+        _ summary: WorkoutSummary,
+        health: HealthClient,
+        intervals: IntervalsClient,
+        strava: StravaClient
+    ) async throws -> WorkoutSummary {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WorkoutRecord.self, configurations: configuration)
+        let export = summary.complete(
+            workout: workout, history: container.mainContext, health: health, intervals: intervals, strava: strava
+        ) {
+            Issue.record("Could not save workout")
+        }
+        await export.value
+
+        let records = try ModelContext(container).fetch(FetchDescriptor<WorkoutRecord>())
+        #expect(records.count == 1)
+        return try #require(records.first).summary
     }
 
     @Test("saves a workout with pauses and associated active energy")

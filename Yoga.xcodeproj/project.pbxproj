@@ -18,7 +18,9 @@
 		2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B83B616154A8F76C09EB63 /* WorkoutTimer.swift */; };
 		3093A6E0E2F99475DED07FB5 /* HealthButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606988F07175F3FE5E1810C8 /* HealthButton.swift */; };
 		30F1E30CD04442FBEC0D17E8 /* YogaPose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8BA41049502126188AEAC /* YogaPose.swift */; };
+		31EC75E6426F29C84175974C /* WorkoutRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9825F39F9204DF3C23867FEA /* WorkoutRecord.swift */; };
 		35A2B3AABA5BFB8C434621C1 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7029FA0AD8DB46BA9272F9C /* Workout.swift */; };
+		387668B3AEF8C7EDF6112925 /* WorkoutHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D0F238011BDEDCFE026E65 /* WorkoutHistoryTests.swift */; };
 		40E3A6C939A5F01D19B3CDB0 /* beep_long.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7FF7178694EAA8A43F3D7100 /* beep_long.wav */; };
 		4772E168377F807377A23024 /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E015CEF72315832EF2826362 /* SecretStore.swift */; };
 		4E5BCC758688D2492D23251F /* WorkoutExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = E964ABB767A218C70F534A81 /* WorkoutExport.swift */; };
@@ -63,6 +65,7 @@
 
 /* Begin PBXFileReference section */
 		00442810D446BC7E5DA0CBEB /* IntervalsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntervalsTests.swift; sourceTree = "<group>"; };
+		06D0F238011BDEDCFE026E65 /* WorkoutHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutHistoryTests.swift; sourceTree = "<group>"; };
 		081864203FA56818F545243A /* Pasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pasteboard.swift; sourceTree = "<group>"; };
 		0A5A40110F587EA2C73AE42A /* Yoga.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Yoga.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0CDDE9612CBE7EFD46279F76 /* beep_short.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = beep_short.wav; sourceTree = "<group>"; };
@@ -94,6 +97,7 @@
 		891129DC867BC9D647AE5A2C /* StravaActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StravaActivity.swift; sourceTree = "<group>"; };
 		8CCDEF22FD68431EF746965B /* EmptyWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyWorkoutView.swift; sourceTree = "<group>"; };
 		96F943E2FB7404C723A5E071 /* WorkoutParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutParserTests.swift; sourceTree = "<group>"; };
+		9825F39F9204DF3C23867FEA /* WorkoutRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutRecord.swift; sourceTree = "<group>"; };
 		9B50A8A9E3B83FA4E0CA5006 /* StravaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StravaClient.swift; sourceTree = "<group>"; };
 		9C8EE9C38DB8EA9A05D4790B /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
 		A303564D76B927FE5062BA4A /* silence.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = silence.wav; sourceTree = "<group>"; };
@@ -239,6 +243,7 @@
 				00442810D446BC7E5DA0CBEB /* IntervalsTests.swift */,
 				F7E557D73762D0887C4F28B4 /* Requests.swift */,
 				241D060F0712F177EC8789B1 /* StravaTests.swift */,
+				06D0F238011BDEDCFE026E65 /* WorkoutHistoryTests.swift */,
 				96F943E2FB7404C723A5E071 /* WorkoutParserTests.swift */,
 				4A6FDE9D242487B857027FBC /* WorkoutStoreTests.swift */,
 				49007FC437C3740249201E3D /* WorkoutTimerTests.swift */,
@@ -262,6 +267,7 @@
 				2412DC2775BDCD844B9C9937 /* Interval.swift */,
 				B7029FA0AD8DB46BA9272F9C /* Workout.swift */,
 				E964ABB767A218C70F534A81 /* WorkoutExport.swift */,
+				9825F39F9204DF3C23867FEA /* WorkoutRecord.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -386,6 +392,7 @@
 				613380F54605A968C51AC3BA /* IntervalsTests.swift in Sources */,
 				CE99BAF5E56B08E9A34B3191 /* Requests.swift in Sources */,
 				725685E9D0762CE7CC387339 /* StravaTests.swift in Sources */,
+				387668B3AEF8C7EDF6112925 /* WorkoutHistoryTests.swift in Sources */,
 				E2251895AF0862AC07E6CF72 /* WorkoutParserTests.swift in Sources */,
 				17F6DE44462CADB10D2F9DEA /* WorkoutStoreTests.swift in Sources */,
 				E9FE487FFDFF42AE2633B81E /* WorkoutTimerTests.swift in Sources */,
@@ -419,6 +426,7 @@
 				5C9B29E362703456C59BC5FB /* TimeFormat.swift in Sources */,
 				35A2B3AABA5BFB8C434621C1 /* Workout.swift in Sources */,
 				4E5BCC758688D2492D23251F /* WorkoutExport.swift in Sources */,
+				31EC75E6426F29C84175974C /* WorkoutRecord.swift in Sources */,
 				6C3B40A1E4F264CC7A1BE62E /* WorkoutSounds.swift in Sources */,
 				55F8965D3CBBDD20A90D1833 /* WorkoutStore.swift in Sources */,
 				2FA2087FD3C5D13B450AC9AF /* WorkoutTimer.swift in Sources */,
